@@ -1,48 +1,68 @@
-# REVOLANG
+<p align="center">
+  <img src="docs/assets/revo-logo.png" alt="REVOLANG Logo" width="96" height="96" />
+</p>
 
-**Code in English. Think in Logic.**
+<h1 align="center">REVOLANG</h1>
 
-[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-d4af37.svg)](LICENSE-MIT)
-[![Release](https://img.shields.io/badge/release-v0.1.0--beta-blue.svg)](https://github.com/techabbayi/revolang/releases)
-[![Built with Rust](https://img.shields.io/badge/built%20with-Rust-orange.svg)](https://www.rust-lang.org)
-[![GitHub](https://img.shields.io/badge/repo-techabbayi%2Frevolang-181717.svg)](https://github.com/techabbayi/revolang)
+<p align="center">
+  <strong>Code in English. Think in Logic.</strong><br />
+  An independent, open-source, English-first programming language built in Rust.
+</p>
 
-REVOLANG (`.revo`) is an independent, English-first, general-purpose programming language engineered in Rust for both humans and AI agents.
+<p align="center">
+  <a href="https://revolang.srdigitaltelugu.in/"><img src="https://img.shields.io/badge/website-revolang.srdigitaltelugu.in-d4af37.svg" alt="Website" /></a>
+  <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-d4af37.svg" alt="License" /></a>
+  <a href="https://github.com/techabbayi/revolang/releases"><img src="https://img.shields.io/badge/release-v0.1.0--beta-blue.svg" alt="Release" /></a>
+  <a href="https://www.rust-lang.org"><img src="https://img.shields.io/badge/built%20with-Rust-orange.svg" alt="Built with Rust" /></a>
+</p>
 
-It combines Python-inspired readability, structured English keywords, Java-style explicit `{ }` block delimiters, and whitespace-independent parsing with a shared compiler frontend powering an interpreter, a bytecode virtual machine, and a native compiler backend.
+<p align="center">
+  <a href="https://revolang.srdigitaltelugu.in/">Website</a> ·
+  <a href="https://revolang.srdigitaltelugu.in/download">Download</a> ·
+  <a href="https://revolang.srdigitaltelugu.in/guide">Learning Guide</a> ·
+  <a href="docs/REVOLANG-OVERVIEW-AND-LEARNING-GUIDE.md">Full Handbook</a> ·
+  <a href="ROADMAP.md">Roadmap</a>
+</p>
 
-> **Status: Phases 0–14 Complete — 26-Crate Workspace 100% Verified**
->
-> All **26 Rust crates** pass `cargo test --workspace --offline` and `cargo clippy --workspace --all-targets --offline -- -D warnings` with zero warnings (25 crates strictly `unsafe_code = "forbid"`, with only `revo-sandbox-os` isolating Win32 Job Object FFI). Includes **AST Interpreter**, **Bytecode VM**, **Cranelift native compiler** (6 conformance tests: `i64`, `f64`, `Text` concat, `List`, `Map`, `try`/`catch`/`finally`/`throw` + `async`/`await`), **LLVM 23.1.7 `clang -O3` backend** (`revo-backend-llvm`), **Windows Job Object OS sandbox** (`revo-sandbox-os`), `wasm32-wasip1` target, `revo-stdlib`, `revo-modules`, `revo-package-manager`, `revo-concurrency`, `revo-lsp`, `revo-ai` (live HTTP + sandboxed MCP tools), `vscode-extension`, docs, and CI/CD workflows.
+---
 
-## Core Design Principles
+REVOLANG (`.revo`) combines Python-inspired readability, standardized English keywords, Java-style `{ }` block delimiters, and whitespace-independent parsing with a **26-crate Rust compiler workspace** (25 crates strictly `unsafe_code = "forbid"`).
 
-- **Independent language** — Own grammar, lexer, parser, AST, semantic analyzer, IR (`REVOIR`), interpreter, bytecode VM, compiler, runtime, and standard library. Not a Python wrapper or translator.
-- **No AI runtime dependency** — `.revo` programs execute completely offline and deterministically without any AI service.
-- **Whitespace-independent blocks** — `{` opens a block and `}` closes it. Indentation is purely stylistic and never changes program meaning.
-- **Standardized English keywords** — Predictable, deterministic grammar. The compiler never guesses intent.
-- **Shared semantics** — One frontend feeds the AST interpreter, bytecode VM, and native compiler so observable behavior stays in parity.
-- **Security by default** — Capability-based runtime permissions, resource limits, and isolated execution for untrusted and AI-generated code.
+It is **not** a Python wrapper or transpiler. One shared frontend powers:
+- **Interactive REPL** (`revo`)
+- **AST Interpreter** (`revo run`)
+- **Bytecode Virtual Machine** (`revo run --engine vm`)
+- **Native Compilers** — **Cranelift** & **LLVM `-O3`** (`revo build`)
+- **REVOLANG IDLE** — Custom Obsidian & Gold desktop IDE
 
-## Example
+![REVOLANG IDLE Desktop IDE](docs/assets/revo-idle-editor.png)
+
+## Quick Example
 
 ```text
-remember application_name as "REVOLANG"
+remember language as "REVOLANG"
 remember age as 19
 
 if age is at least 18 {
-    show "Welcome to " plus application_name
-
-    if age is at least 21 {
-        show "Advanced access granted"
-    }
-}
-otherwise {
+    show "Welcome to " plus language
+} otherwise {
     show "Access denied"
 }
+
+match age {
+    case 19 { show "Builder tier unlocked" }
+    otherwise { show "Standard tier" }
+}
+
+create a function called fib with n : Integer returns Integer {
+    if n is at most 1 { return n }
+    return (fib using n minus 1) plus (fib using n minus 2)
+}
+
+show fib using 10
 ```
 
-Single-line formatting has identical semantics:
+Single-line formatting is equally valid:
 
 ```text
 if age is at least 18 { show "Eligible" }
@@ -62,64 +82,81 @@ Name Resolution -> Semantic Analysis -> Type Checking
     v
 REVOIR (Intermediate Representation)
     |
-    +---------------------+---------------------+
-    |                     |                     |
-    v                     v                     v
-AST Interpreter      Bytecode VM          Native Compiler
-    |                     |                     |
-    +---------------------+---------------------+
-                          |
-                          v
-                   REVO Runtime & Stdlib
+    +----------------------+----------------------+
+    |                      |                      |
+    v                      v                      v
+AST Interpreter       Bytecode VM      Native Compiler (Cranelift / LLVM)
+    |                      |                      |
+    +----------------------+----------------------+
+                           |
+                           v
+           REVO Runtime, CycleCollector & Stdlib
 ```
 
-## Documentation Index
+## Measured Cross-Language Benchmarks
 
-- [Language Specification v0.1](docs/spec/SPECIFICATION-v0.1.md)
-- [Formal EBNF Grammar](docs/spec/grammar.ebnf)
-- [ADR-0001: Frontend & Shared Semantics](docs/adr/ADR-0001-frontend-and-shared-semantics.md)
-- [ADR-0002: Memory Management Model](docs/adr/ADR-0002-memory-management-model.md)
-- [ADR-0003: Compiler Backend Strategy](docs/adr/ADR-0003-compiler-backend-strategy.md)
-- [Implementation Roadmap](ROADMAP.md)
-- [Security Architecture](SECURITY.md)
-- [Contributing & Quality Rules](CONTRIBUTING.md)
+Workload: recursive `fib(24)` + loop `sum(1..10000)` · Intel Core i7-13620H · Windows 11 · Warm-up: 1 · Runs: 5 (end-to-end median including process startup):
 
-## CLI Usage
+| Runtime | Median (ms) | Min (ms) | Max (ms) |
+|---|---:|---:|---:|
+| C (`gcc -O3`) | **63.39** | 62.55 | 67.82 |
+| **REVOLANG Native (Cranelift)** | **80.64** | 68.52 | 125.38 |
+| **REVOLANG Native (LLVM `-O3`)** | **87.84** | 82.76 | 92.51 |
+| Node.js (V8) | 264.89 | 234.73 | 276.59 |
+| Python 3.x | 505.45 | 462.08 | 598.24 |
+| REVOLANG AST Interpreter | 825.71 | 775.06 | 876.41 |
+| REVOLANG Bytecode VM | 1139.86 | 1128.31 | 1193.62 |
+
+See [docs/benchmarks.md](docs/benchmarks.md) for methodology.
+
+## Installation & CLI
+
+Download the installer or release archive for your system at **[revolang.srdigitaltelugu.in/download](https://revolang.srdigitaltelugu.in/download)**:
+
+- **Windows x64:** Branded Setup Wizard (`REVOLANG-Setup-0.1.0.exe` — includes `revo`, `revo-lsp`, **REVOLANG IDLE**, automatic `PATH`, `.revo` file type, Right-Click → New → REVOLANG File, and VS Code extension)
+- **Linux (`x86_64` / `ARM64`):** Release `.tar.gz` or `scripts/install.sh`
+- **macOS (Apple Silicon / Intel):** Homebrew (`brew install techabbayi/tap/revolang`) or release `.tar.gz`
 
 ```text
-revo                                        # Launch interactive REPL
-revo program.revo                           # Run a .revo file directly
-revo -c 'show "Hello, REVOLANG!"'           # Execute an inline snippet
+revo                                  # Interactive REPL
+revo program.revo                     # Run a .revo file directly
+revo -c 'show "Hello, REVOLANG!"'     # Execute an inline snippet
 
-revo run program.revo [--engine ast|vm] [--os-sandbox] [--allow-fs-read] [--allow-fs-write] [--allow-env] [--allow-net] [--deny-stdin] [--max-steps N] [--timeout-ms MS] [--max-heap-mb MB]
+revo run program.revo [--engine ast|vm] [--os-sandbox] [--allow-fs-read] [--allow-fs-write] [--allow-env] [--allow-net]
 revo build program.revo [--backend cranelift|llvm] [--release | --debug] [-o out.exe]
-revo check program.revo
-revo format program.revo [--check]
-revo lint program.revo
-revo new my-project
-revo tokens program.revo
-revo ast program.revo
-revo bytecode program.revo
-revo ir program.revo
-revo mcp-tools
-revo version
-revo doctor
+revo check program.revo               # Parse & type-check
+revo test [path]                      # Run *_test.revo suite
+revo format program.revo [--check|--write]
+revo lint program.revo                # Static lint warnings
+revo verify-lock [revo.lock]          # Pure-Rust FIPS 180-4 SHA-256 verification
+revo clean                            # Remove local cache/build dirs
+revo new my-project                   # Scaffold starter project
+revo doctor                           # Environment health check
+revo version                          # Display version
 ```
 
-### Standard Library Highlights
+## Security & Highlights
 
-- **Core / Text / Math / Collections:** `len`, `to_text`, `to_int`, `to_number`, `upper`, `lower`, `split`, `join`, `trim`, `contains`, `replace`, `abs`, `sqrt`, `pow`, `min`, `max`, `push`, `pop`, `sort`, `reverse`, `keys`, `values`
-- **Time / Date / Random / Data:** `time_now_ms`, `date_today`, `datetime_now`, `random_int`, `random_number`, `json_parse`, `json_stringify`, `csv_parse`, `csv_stringify`
-- **Capability-Gated Host Access:** `file_read` / `path_exists` (`--allow-fs-read`), `file_write` (`--allow-fs-write`), `env_get` (`--allow-env`), `http_get` (`--allow-net`)
+- **Deny-by-default capabilities:** `fs.read`, `fs.write`, `env.read`, and `net.connect` are denied unless explicitly granted.
+- **Built-in SSRF guard:** `http_get` blocks non-HTTP(S) schemes, loopback, cloud metadata (`169.254.*`), and private RFC1918 networks.
+- **OS-level sandbox:** `--os-sandbox` isolates untrusted scripts inside Windows Job Objects (`revo-sandbox-os`).
+- **Cycle-safe memory & threaded `await`:** Pure-Rust `CycleCollector` + resource limits propagated into worker threads.
+- **Zero-subprocess SHA-256:** Pure safe Rust FIPS 180-4 verified against NIST test vectors.
+- **Zero AI runtime dependency:** Runs 100% offline; optional `revo-ai` MCP tools strictly validate generated code before execution.
 
-## Stability & Security
+## Documentation
 
-- [Stability & Backwards Compatibility Policy](docs/spec/STABILITY-POLICY.md)
-- [Security Architecture & Disclosure SLA](SECURITY.md)
+- [Official Website](https://revolang.srdigitaltelugu.in/) · [Online Learning Guide](https://revolang.srdigitaltelugu.in/guide) · [Downloads](https://revolang.srdigitaltelugu.in/download)
+- [Complete Programming Overview & Learning Guide](docs/REVOLANG-OVERVIEW-AND-LEARNING-GUIDE.md)
+- [Language Specification v1.0-RC](docs/spec/SPECIFICATION-v1.0-RC.md) & [Formal EBNF Grammar](docs/spec/grammar.ebnf)
+- [CLI Reference](docs/cli-reference.md) · [Stdlib Reference](docs/stdlib-reference.md) · [Benchmarks](docs/benchmarks.md)
+- [Stability Policy](docs/spec/STABILITY-POLICY.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Governance](GOVERNANCE.md) · [Security Policy](SECURITY.md) · [Support](SUPPORT.md)
 
-## Copyright & Attribution
+## Copyright & License
 
-© 2026 **techabbayi** ([GitHub](https://github.com/techabbayi))  
+© 2026 **[techabbayi](https://github.com/techabbayi)**  
 **Organization:** Sr Digital Telugu — Telugu Developer Community  
-**On behalf of:** [AI Lab School India](https://github.com/AI-LAB-SCHOOL-INDIA)  
-Licensed under **MIT OR Apache-2.0** (see [LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE), and [NOTICE](NOTICE)).
+**On behalf of:** [AI Lab School India](https://github.com/AI-LAB-SCHOOL-INDIA)
+
+Dual-licensed under **[MIT](LICENSE-MIT) OR [Apache-2.0](LICENSE-APACHE)** (see [NOTICE](NOTICE)).
