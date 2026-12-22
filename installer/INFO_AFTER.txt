@@ -1,0 +1,19 @@
+REVOLANG v0.1.0 is now installed!
+
+Quick Start:
+  1. Launch "REVOLANG IDLE" from your Desktop or Start Menu to write,
+     run (F5), format, check, and compile .revo programs visually.
+     Right-click the REVOLANG IDLE icon on your taskbar and choose
+     "Pin to taskbar" for one-click access.
+
+  2. Or open a NEW PowerShell / Command Prompt and try:
+       revo                              (start Interactive REPL)
+       revo examples\hello.revo          (run a program)
+       revo run --engine vm app.revo     (run on Bytecode VM)
+       revo build app.revo --release     (compile to native .exe)
+       revo doctor                       (verify installation)
+
+  3. VS Code users: restart VS Code to activate REVOLANG syntax
+     highlighting and code snippets for .revo files.
+
+Happy coding in English!

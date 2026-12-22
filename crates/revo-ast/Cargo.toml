@@ -1,0 +1,12 @@
+[package]
+name = "revo-ast"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+revo-source = { workspace = true }
+serde = { workspace = true }

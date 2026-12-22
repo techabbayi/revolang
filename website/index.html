@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>REVOLANG — Code in English. Think in Logic. | Official Programming Language</title>
+  <meta name="description" content="REVOLANG (.revo) is an independent, English-first, general-purpose programming language written in Rust with an AST interpreter, Bytecode VM, Cranelift & LLVM native compilers, OS sandboxing, and REVOLANG IDLE." />
+  <meta name="keywords" content="REVOLANG, revo, programming language, English programming language, Rust compiler, Cranelift, LLVM, bytecode VM, REVOLANG IDLE, techabbayi" />
+  <meta name="author" content="techabbayi" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://github.com/techabbayi/revolang" />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="REVOLANG — Code in English. Think in Logic." />
+  <meta property="og:description" content="An independent, English-first programming language built in Rust with native Cranelift & LLVM compilation, deny-by-default sandboxing, and its own Obsidian & Gold desktop IDE." />
+  <meta property="og:url" content="https://github.com/techabbayi/revolang" />
+  <meta property="og:site_name" content="REVOLANG" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="REVOLANG — Code in English. Think in Logic." />
+  <meta name="twitter:description" content="Independent Rust-powered English-first language with Cranelift & LLVM native compilers, OS sandboxing, LSP, and REVOLANG IDLE." />
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "REVOLANG",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Windows, Linux, macOS",
+    "softwareVersion": "0.1.0",
+    "license": "https://opensource.org/licenses/MIT",
+    "description": "An independent, English-first, general-purpose programming language engineered in Rust with an AST interpreter, Bytecode VM, Cranelift & LLVM native backends, OS sandboxing, and REVOLANG IDLE.",
+    "author": {
+      "@type": "Person",
+      "name": "techabbayi",
+      "url": "https://github.com/techabbayi"
+    },
+    "downloadUrl": "../dist/REVOLANG-Setup-0.1.0.exe",
+    "url": "https://github.com/techabbayi/revolang"
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #08080b;
+      --surface: #111116;
+      --surface-2: #17171f;
+      --border: #262632;
+      --gold: #d4af37;
+      --gold-bright: #f2d472;
+      --gold-dim: #9e7f1f;
+      --text: #f3f3f7;
+      --muted: #a0a0b2;
+      --green: #6ad39a;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 0%, rgba(212, 175, 55, 0.10), transparent 40%), var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--gold-bright); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    header {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(8, 8, 11, 0.85);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 900; font-size: 19px; letter-spacing: 0.1em; color: var(--gold);
+    }
+    .logo-badge {
+      padding: 4px 8px; border: 1px solid var(--gold); border-radius: 6px;
+      background: linear-gradient(135deg, #1b180e, #0d0d10); font-size: 13px;
+    }
+    nav { display: flex; gap: 22px; flex-wrap: wrap; font-size: 14px; }
+    nav a { color: var(--muted); }
+    nav a:hover { color: var(--gold-bright); text-decoration: none; }
+
+    /* Hero */
+    .hero { padding: 84px 0 60px; text-align: center; }
+    .pill {
+      display: inline-block; padding: 5px 14px; border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: rgba(212, 175, 55, 0.08);
+      color: var(--gold-bright); font-size: 12.5px; font-weight: 600; letter-spacing: 0.04em;
+    }
+    h1 {
+      font-size: clamp(2.4rem, 5.2vw, 4.1rem);
+      line-height: 1.08; margin: 20px auto 16px; max-width: 820px; letter-spacing: -0.025em;
+    }
+    .gold-text {
+      background: linear-gradient(90deg, var(--gold-bright), var(--gold));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .lead { max-width: 680px; margin: 0 auto 32px; color: var(--muted); font-size: 1.12rem; }
+    .cta-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 24px; border-radius: 10px; font-weight: 700; font-size: 15px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      transition: transform .15s ease, border-color .15s ease;
+      cursor: pointer;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--gold); text-decoration: none; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #0b0b0d; border-color: var(--gold-bright);
+    }
+    .os-note { margin-top: 12px; font-size: 13px; color: var(--muted); }
+
+    /* Sections */
+    section { padding: 56px 0; }
+    h2 { font-size: 2rem; margin: 0 0 10px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); margin: 0 0 32px; max-width: 680px; }
+
+    /* Code box */
+    .split { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 22px; align-items: start; }
+    @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px;
+    }
+    .code-card {
+      background: #0d0d12; border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+    }
+    .code-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 16px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+      font-size: 12px; color: var(--gold-bright); text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    pre {
+      margin: 0; padding: 18px; overflow-x: auto;
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 13.5px; line-height: 1.6; color: #e8e8f2;
+    }
+    .kw { color: var(--gold-bright); font-weight: 600; }
+    .str { color: var(--green); }
+    .cm { color: #6e6e82; }
+
+    /* Feature Grid */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    @media (max-width: 860px) { .grid-3 { grid-template-columns: 1fr; } }
+    .card h3 { margin: 0 0 8px; color: var(--gold-bright); font-size: 1.05rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
+    /* Benchmark Bars */
+    .bench-row {
+      display: grid; grid-template-columns: 230px 1fr 90px; gap: 14px; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px;
+    }
+    @media (max-width: 640px) { .bench-row { grid-template-columns: 150px 1fr 75px; font-size: 12.5px; } }
+    .bar-bg { background: #1d1d26; height: 14px; border-radius: 999px; overflow: hidden; }
+    .bar { height: 100%; border-radius: 999px; background: #4a4a60; }
+    .bar.revo { background: linear-gradient(90deg, var(--gold), var(--gold-bright)); }
+    .ms { text-align: right; font-family: Consolas, monospace; color: var(--text); }
+
+    /* Downloads */
+    .dl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    @media (max-width: 860px) { .dl-grid { grid-template-columns: 1fr; } }
+    .dl-card { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+    .sha {
+      font-family: Consolas, monospace; font-size: 11px; color: var(--muted);
+      word-break: break-all; background: #0c0c10; padding: 8px 10px;
+      border-radius: 6px; border: 1px solid var(--border);
+    }
+    .copy-btn {
+      font-size: 12px; padding: 5px 10px; border-radius: 6px;
+      background: var(--surface-2); color: var(--gold-bright); border: 1px solid var(--border); cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--gold); }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 34px 0; color: var(--muted); font-size: 14px;
+      margin-top: 32px;
+    }
+    .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#top" class="logo" style="text-decoration:none">
+        <span class="logo-badge">REVO</span>
+        <span>REVOLANG</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#downloads">Downloads</a>
+        <a href="../playground/index.html">Playground</a>
+        <a href="https://github.com/techabbayi/revolang" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero container">
+      <span class="pill">v0.1.0 Developer Preview · Built in Rust</span>
+      <h1>Code in English.<br /><span class="gold-text">Think in Logic.</span></h1>
+      <p class="lead">
+        REVOLANG (<code>.revo</code>) is an independent, English-first, general-purpose programming language
+        featuring a shared Rust compiler frontend, an AST interpreter, a Bytecode VM,
+        native <strong>Cranelift &amp; LLVM -O3</strong> compilation, deny-by-default sandboxing, and its own desktop IDE.
+      </p>
+      <div class="cta-row">
+        <a id="primary-dl" class="btn btn-primary" href="../dist/REVOLANG-Setup-0.1.0.exe" download>
+          Download REVOLANG v0.1.0
+        </a>
+        <a class="btn" href="../playground/index.html">Try in Playground</a>
+        <a class="btn" href="#downloads">All Platforms</a>
+      </div>
+      <div id="os-note" class="os-note">Detected OS: Windows x86_64 · Installer includes CLI, LSP, VS Code Extension &amp; REVOLANG IDLE</div>
+    </section>
+
+    <section class="container">
+      <div class="split">
+        <div class="code-card">
+          <div class="code-head"><span>example.revo</span><span>Whitespace-Independent</span></div>
+          <pre><span class="cm"># Clean English keywords with explicit { } blocks</span>
+<span class="kw">remember</span> language <span class="kw">as</span> <span class="str">"REVOLANG"</span>
+<span class="kw">remember</span> age <span class="kw">as</span> 19
+
+<span class="kw">if</span> age <span class="kw">is at least</span> 18 {
+    <span class="kw">show</span> <span class="str">"Welcome to "</span> <span class="kw">plus</span> language
+} <span class="kw">otherwise</span> {
+    <span class="kw">show</span> <span class="str">"Access denied"</span>
+}
+
+<span class="kw">match</span> age {
+    <span class="kw">case</span> 19 { <span class="kw">show</span> <span class="str">"Builder tier unlocked"</span> }
+    <span class="kw">otherwise</span> { <span class="kw">show</span> <span class="str">"Standard tier"</span> }
+}
+
+<span class="kw">create a function called</span> fib <span class="kw">with</span> n {
+    <span class="kw">if</span> n <span class="kw">is at most</span> 1 { <span class="kw">return</span> n }
+    <span class="kw">return</span> (fib <span class="kw">using</span> n <span class="kw">minus</span> 1) <span class="kw">plus</span> (fib <span class="kw">using</span> n <span class="kw">minus</span> 2)
+}
+<span class="kw">show</span> fib <span class="kw">using</span> 10</pre>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;color:var(--gold-bright)">One Frontend. Four Execution Engines.</h3>
+          <p>
+            Unlike wrappers or transpilers, REVOLANG owns its grammar, lexer, parser, AST,
+            semantic checker, intermediate representation (<code>REVOIR</code>), and runtime.
+            Run the exact same <code>.revo</code> file interactively or compile it to a standalone native binary.
+          </p>
+          <pre style="margin-top:14px;border:1px solid var(--border);border-radius:8px;background:#0a0a0e">revo                          <span class="cm"># Interactive REPL</span>
+revo app.revo                 <span class="cm"># AST Interpreter</span>
+revo run --engine vm app.revo <span class="cm"># Bytecode VM</span>
+revo build app.revo --release <span class="cm"># Cranelift native</span>
+revo build app.revo --backend llvm --release
+revo run app.revo --os-sandbox</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="container">
+      <h2>Engineered for Humans &amp; AI Agents</h2>
+      <p class="sub">26-crate Rust workspace. 25 crates strictly <code>unsafe_code = "forbid"</code>. Verified with conformance, security, and clippy checks.</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Native Speed (Cranelift &amp; LLVM)</h3>
+          <p>Compile directly to native machine code using pure-Rust Cranelift or LLVM <code>clang -O3</code> with constant folding and dead-code elimination.</p>
+        </div>
+        <div class="card">
+          <h3>Deny-by-Default Security</h3>
+          <p>Filesystem, env, and network capabilities are denied unless explicitly granted. Built-in SSRF protection, resource limits, and Windows Job Object sandboxing.</p>
+        </div>
+        <div class="card">
+          <h3>Cycle-Safe Runtime &amp; Async</h3>
+          <p>Pure-Rust <code>CycleCollector</code> breaks unreachable reference cycles. <code>await</code> runs Send-safe calls on worker threads with propagated step/heap/timeout limits.</p>
+        </div>
+        <div class="card">
+          <h3>REVOLANG IDLE &amp; LSP</h3>
+          <p>Includes a custom Obsidian &amp; Gold desktop IDE with multi-tabs, autocomplete, dark title bar, stdin box, and a full stdio LSP (symbols, definition, references, rename, code actions).</p>
+        </div>
+        <div class="card">
+          <h3>Supply-Chain Verification</h3>
+          <p>Offline pure-Rust FIPS 180-4 SHA-256 verification via <code>revo.lock</code> and <code>revo verify-lock</code> — zero external shell-outs required.</p>
+        </div>
+        <div class="card">
+          <h3>AI-Native MCP Tooling</h3>
+          <p>No AI required at runtime. Optional <code>revo-ai</code> provider adapters and sandboxed MCP tools validate every generated snippet through parse → semantic → lint → bytecode checks.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="benchmarks" class="container">
+      <h2>Real Measured Benchmarks</h2>
+      <p class="sub">
+        Workload: recursive <code>fib(24)</code> + loop <code>sum(1..10000)</code> ·
+        CPU: Intel Core i7-13620H · Windows 11 · Warmup: 1, Runs: 5 (end-to-end median including process startup).
+      </p>
+      <div class="card">
+        <div class="bench-row"><span>C (gcc -O3)</span><div class="bar-bg"><div class="bar" style="width:5.6%"></div></div><span class="ms">63.39 ms</span></div>
+        <div class="bench-row"><span><strong>REVOLANG Native (Cranelift)</strong></span><div class="bar-bg"><div class="bar revo" style="width:7.1%"></div></div><span class="ms">80.64 ms</span></div>
+        <div class="bench-row"><span><strong>REVOLANG Native (LLVM -O3)</strong></span><div class="bar-bg"><div class="bar revo" style="width:7.7%"></div></div><span class="ms">87.84 ms</span></div>
+        <div class="bench-row"><span>Node.js (V8)</span><div class="bar-bg"><div class="bar" style="width:23.2%"></div></div><span class="ms">264.89 ms</span></div>
+        <div class="bench-row"><span>Python 3.x</span><div class="bar-bg"><div class="bar" style="width:44.3%"></div></div><span class="ms">505.45 ms</span></div>
+        <div class="bench-row"><span>REVOLANG AST Interpreter</span><div class="bar-bg"><div class="bar revo" style="width:72.4%"></div></div><span class="ms">825.71 ms</span></div>
+        <div class="bench-row" style="border-bottom:0"><span>REVOLANG Bytecode VM</span><div class="bar-bg"><div class="bar revo" style="width:100%"></div></div><span class="ms">1139.86 ms</span></div>
+      </div>
+    </section>
+
+    <section id="downloads" class="container">
+      <h2>Download REVOLANG v0.1.0</h2>
+      <p class="sub">Install locally with full CLI, LSP, docs, examples, and desktop IDE. Verify checksums before running.</p>
+      <div class="dl-grid">
+        <div class="card dl-card">
+          <div>
+            <h3>Windows (x86_64)</h3>
+            <p>Multi-step branded Setup Wizard with <code>revo.exe</code>, <code>revo-lsp.exe</code>, <strong>REVOLANG IDLE</strong>, automatic PATH, <code>.revo</code> file type, Right-Click → New → REVOLANG File, and VS Code extension.</p>
+            <p style="margin-top:10px;font-size:13px">Size: <strong>6.25 MB</strong> · SHA-256:</p>
+            <div class="sha" id="win-sha">60915972A78FE90221D3F2087F3FDF371FDABC6EF3FFEBA316D0F7687E7B54FD</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn btn-primary" href="../dist/REVOLANG-Setup-0.1.0.exe" download>Download .exe</a>
+            <button class="copy-btn" onclick="copyText('win-sha', this)">Copy SHA-256</button>
+          </div>
+        </div>
+
+        <div class="card dl-card">
+          <div>
+            <h3>Linux (x86_64)</h3>
+            <p>Build or install <code>revo</code> and <code>revo-lsp</code> cleanly into <code>~/.local/bin</code> using the official install script.</p>
+            <div class="sha" id="linux-cmd">chmod +x scripts/install.sh && ./scripts/install.sh</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn" href="../scripts/install.sh" download>Download install.sh</a>
+            <button class="copy-btn" onclick="copyText('linux-cmd', this)">Copy Command</button>
+          </div>
+        </div>
+
+        <div class="card dl-card">
+          <div>
+            <h3>macOS (Apple Silicon &amp; Intel)</h3>
+            <p>Homebrew formula ready in <code>packaging/homebrew/revolang.rb</code> (publish tap on first tagged GitHub release).</p>
+            <div class="sha" id="mac-cmd">brew install techabbayi/tap/revolang</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn" href="../packaging/homebrew/revolang.rb" download>Formula (.rb)</a>
+            <button class="copy-btn" onclick="copyText('mac-cmd', this)">Copy Command</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot">
+      <span><strong>REVOLANG</strong> — Built by <a href="https://github.com/techabbayi" target="_blank" rel="noopener">techabbayi</a> · MIT / Apache-2.0</span>
+      <span>
+        <a href="../docs/guide/REVOLANG-COMPLETE-GUIDE.md">Guide</a> ·
+        <a href="../docs/cli-reference.md">CLI</a> ·
+        <a href="../docs/stdlib-reference.md">Stdlib</a> ·
+        <a href="../ROADMAP.md">Roadmap</a> ·
+        <a href="../SECURITY.md">Security</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const ua = navigator.userAgent.toLowerCase();
+      const btn = document.getElementById("primary-dl");
+      const note = document.getElementById("os-note");
+      if (ua.includes("mac")) {
+        btn.href = "#downloads";
+        btn.textContent = "Install on macOS (Homebrew)";
+        note.textContent = "Detected OS: macOS · Use the Homebrew formula or build from source";
+      } else if (ua.includes("linux")) {
+        btn.href = "../scripts/install.sh";
+        btn.textContent = "Download Linux install.sh";
+        note.textContent = "Detected OS: Linux · Installs revo & revo-lsp to ~/.local/bin";
+      }
+    })();
+
+    function copyText(id, el) {
+      const text = document.getElementById(id).textContent.trim();
+      navigator.clipboard?.writeText(text);
+      const prev = el.textContent;
+      el.textContent = "Copied!";
+      setTimeout(() => (el.textContent = prev), 1400);
+    }
+  </script>
+</body>
+</html>

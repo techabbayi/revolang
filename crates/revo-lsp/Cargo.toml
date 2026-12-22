@@ -1,0 +1,23 @@
+[package]
+name = "revo-lsp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "revo-lsp"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+revo-ast = { workspace = true }
+revo-diagnostics = { workspace = true }
+revo-format = { workspace = true }
+revo-lint = { workspace = true }
+revo-parser = { workspace = true }
+revo-semantic = { workspace = true }
+revo-source = { workspace = true }
+revo-stdlib = { workspace = true }
+serde_json = { workspace = true }

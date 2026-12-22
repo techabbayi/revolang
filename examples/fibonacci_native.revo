@@ -1,0 +1,21 @@
+# Native-compilable Fibonacci & loop benchmark example (runs identically on AST, VM, and Native EXE)
+
+create a function called fib with n : Integer returns Integer {
+    if n is at most 1 {
+        return n
+    }
+    return (fib using n minus 1) plus (fib using n minus 2)
+}
+
+show "REVOLANG Native Fibonacci"
+show fib using 10
+
+remember odd_sum as 0
+repeat i from 1 to 10 {
+    if i remainder of 2 is equal to 0 {
+        continue
+    }
+    update odd_sum by adding i
+}
+show odd_sum
+show odd_sum is greater than 20

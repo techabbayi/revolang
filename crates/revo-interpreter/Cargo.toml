@@ -1,0 +1,19 @@
+[package]
+name = "revo-interpreter"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+revo-ast = { workspace = true }
+revo-concurrency = { workspace = true }
+revo-runtime = { workspace = true }
+revo-source = { workspace = true }
+revo-stdlib = { workspace = true }
+
+[dev-dependencies]
+revo-parser = { workspace = true }
+revo-semantic = { workspace = true }

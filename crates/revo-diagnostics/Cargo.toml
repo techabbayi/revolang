@@ -1,0 +1,14 @@
+[package]
+name = "revo-diagnostics"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+miette = { workspace = true }
+revo-source = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }

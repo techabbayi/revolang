@@ -1,0 +1,153 @@
+(* REVOLANG Formal Grammar v0.1 (EBNF)
+ * Whitespace-independent: '{' and '}' delimit all blocks.
+ * Indentation never determines parse structure.
+ * Optional ';' separates statements on the same line.
+ *)
+
+program         = { module_item } , EOF ;
+
+module_item     = import_stmt
+                | export_stmt
+                | statement ;
+
+import_stmt     = "import" , module_path , [ "as" , ident ] , [ ";" ]
+                | "from" , module_path , "import" , import_list , [ ";" ] ;
+
+import_list     = ident , { "," , ident } ;
+module_path     = ident , { "." , ident } | string_lit ;
+export_stmt     = "export" , ( var_decl | const_decl | func_decl | class_decl ) ;
+
+block           = "{" , { statement } , "}" ;
+
+statement       = var_decl
+                | const_decl
+                | update_stmt
+                | show_stmt
+                | ask_stmt
+                | if_stmt
+                | loop_stmt
+                | func_decl
+                | class_decl
+                | interface_decl
+                | try_stmt
+                | throw_stmt
+                | return_stmt
+                | break_stmt
+                | continue_stmt
+                | expr_stmt ;
+
+var_decl        = "remember" , ident , [ ":" , type_expr ] , "as" , expr , [ ";" ]
+                | "remember" , ident , "as" , type_expr , "=" , expr , [ ";" ] ;
+
+const_decl      = "define" , ident , [ ":" , type_expr ] , "as" , expr , [ ";" ] ;
+
+update_stmt     = "update" , assign_target , "to" , expr , [ ";" ]
+                | "update" , assign_target , "by" , mutation_op , expr , [ ";" ]
+                | assign_target , "=" , expr , [ ";" ] ;
+
+assign_target   = ident , { "." , ident | "[" , expr , "]" } ;
+
+mutation_op     = "adding" | "subtracting" | "multiplying" | "dividing" ;
+
+show_stmt       = "show" , expr , [ ";" ] ;
+ask_stmt        = "ask" , ident , "with" , expr , [ ";" ] ;
+
+if_stmt         = "if" , expr , block ,
+                  { "otherwise" , "if" , expr , block } ,
+                  [ "otherwise" , block ] ;
+
+loop_stmt       = repeat_times
+                | repeat_each
+                | repeat_range
+                | while_stmt ;
+
+repeat_times    = "repeat" , expr , "times" , block ;
+repeat_each     = "repeat" , "for" , "each" , ident , "in" , expr , block ;
+repeat_range    = "repeat" , [ ident ] , "from" , expr , "to" , expr , [ "step" , expr ] , block ;
+while_stmt      = "while" , expr , block ;
+
+func_decl       = [ "async" ] , "create" , "a" , "function" , "called" , ident ,
+                  [ "with" , param_list ] ,
+                  [ "returns" , type_expr ] ,
+                  block ;
+
+param_list      = param , { ( "," | "and" ) , param } ;
+param           = ident , [ ":" , type_expr ] , [ "=" , expr ] ;
+
+class_decl      = [ "abstract" ] , "class" , ident ,
+                  [ type_params ] ,
+                  [ "extends" , type_expr ] ,
+                  [ "implements" , type_list ] ,
+                  "{" , { class_member } , "}" ;
+
+class_member    = [ visibility ] , [ "static" ] , ( var_decl | const_decl | func_decl | ctor_decl ) ;
+ctor_decl       = "constructor" , [ "with" , param_list ] , block ;
+visibility      = "public" | "private" | "protected" ;
+
+interface_decl  = "interface" , ident , [ type_params ] ,
+                  "{" , { method_sig } , "}" ;
+method_sig      = "function" , ident , [ "with" , param_list ] , [ "returns" , type_expr ] , [ ";" ] ;
+
+try_stmt        = "try" , block ,
+                  { "catch" , ident , [ ":" , type_expr ] , block } ,
+                  [ "finally" , block ] ;
+
+throw_stmt      = "throw" , expr , [ ";" ] ;
+return_stmt     = "return" , [ expr ] , [ ";" ] ;
+break_stmt      = "break" , [ ";" ] ;
+continue_stmt   = "continue" , [ ";" ] ;
+expr_stmt       = expr , [ ";" ] ;
+
+(* Type Expressions *)
+type_expr       = primary_type , [ "?" ] ;
+primary_type    = ident , [ "<" , type_list , ">" ]
+                | "(" , type_list , ")"
+                | "Function" , "(" , [ type_list ] , ")" , "->" , type_expr ;
+type_list       = type_expr , { "," , type_expr } ;
+type_params     = "<" , ident , { "," , ident } , ">" ;
+
+(* Expressions - ordered by precedence (lowest to highest) *)
+expr            = logic_or ;
+logic_or        = logic_and , { ( "or" | "||" ) , logic_and } ;
+logic_and       = equality , { ( "and" | "&&" ) , equality } ;
+equality        = comparison , { ( "is" , "equal" , "to" | "is" , "not" , "equal" , "to" | "==" | "!=" ) , comparison } ;
+comparison      = additive , [ ( "is" , "less" , "than" | "is" , "at" , "most" | "is" , "greater" , "than" | "is" , "at" , "least" | "<" | "<=" | ">" | ">=" ) , additive ] ;
+additive        = multiplicative , { ( "plus" | "+" | "minus" | "-" ) , multiplicative } ;
+multiplicative  = unary , { ( "multiplied" , "by" | "*" | "divided" , "by" | "/" | "remainder" , "of" | "%" ) , unary } ;
+unary           = ( "not" | "!" | "-" | "await" ) , unary
+                | postfix ;
+
+postfix         = primary , { "." , ident
+                            | "[" , expr , "]"
+                            | "(" , [ arg_list ] , ")"
+                            | "using" , arg_list } ;
+
+arg_list        = arg , { ( "," | "and" ) , arg } ;
+arg             = [ ident , "=" ] , expr ;
+
+primary         = int_lit
+                | num_lit
+                | string_lit
+                | char_lit
+                | "true" | "false" | "null"
+                | "this" | "super"
+                | ident
+                | "new" , ident , [ "(" , [ arg_list ] , ")" | "using" , arg_list ]
+                | list_lit
+                | map_lit
+                | "(" , expr , ")" ;
+
+list_lit        = "[" , [ expr , { "," , expr } , [ "," ] ] , "]" ;
+map_lit         = "{" , [ map_entry , { "," , map_entry } , [ "," ] ] , "}" ;
+map_entry       = expr , ":" , expr ;
+
+(* Lexical Terminals *)
+ident           = letter_or_under , { letter_or_under | digit } ;
+int_lit         = digit , { digit | "_" } ;
+num_lit         = digit , { digit | "_" } , "." , digit , { digit | "_" } , [ ( "e" | "E" ) , [ "+" | "-" ] , digit , { digit } ] ;
+string_lit      = '"' , { string_char | escape_seq } , '"' ;
+char_lit        = "'" , ( char_char | escape_seq ) , "'" ;
+escape_seq      = "\\" , ( "\\" | '"' | "'" | "n" | "r" | "t" | "0" | "u{" , hex_digit , { hex_digit } , "}" ) ;
+letter_or_under = "A".."Z" | "a".."z" | "_" ;
+digit           = "0".."9" ;
+hex_digit       = digit | "a".."f" | "A".."F" ;

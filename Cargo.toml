@@ -1,0 +1,80 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/revo-source",
+    "crates/revo-diagnostics",
+    "crates/revo-token",
+    "crates/revo-lexer",
+    "crates/revo-ast",
+    "crates/revo-parser",
+    "crates/revo-types",
+    "crates/revo-semantic",
+    "crates/revo-runtime",
+    "crates/revo-concurrency",
+    "crates/revo-modules",
+    "crates/revo-stdlib",
+    "crates/revo-interpreter",
+    "crates/revo-bytecode",
+    "crates/revo-vm",
+    "crates/revo-ir",
+    "crates/revo-compiler",
+    "crates/revo-backend-llvm",
+    "crates/revo-security",
+    "crates/revo-sandbox-os",
+    "crates/revo-package-manager",
+    "crates/revo-format",
+    "crates/revo-lint",
+    "crates/revo-lsp",
+    "crates/revo-ai",
+    "crates/revo-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[workspace.dependencies]
+revo-source = { path = "crates/revo-source" }
+revo-diagnostics = { path = "crates/revo-diagnostics" }
+revo-token = { path = "crates/revo-token" }
+revo-lexer = { path = "crates/revo-lexer" }
+revo-ast = { path = "crates/revo-ast" }
+revo-parser = { path = "crates/revo-parser" }
+revo-types = { path = "crates/revo-types" }
+revo-semantic = { path = "crates/revo-semantic" }
+revo-runtime = { path = "crates/revo-runtime" }
+revo-concurrency = { path = "crates/revo-concurrency" }
+revo-modules = { path = "crates/revo-modules" }
+revo-stdlib = { path = "crates/revo-stdlib" }
+revo-interpreter = { path = "crates/revo-interpreter" }
+revo-bytecode = { path = "crates/revo-bytecode" }
+revo-vm = { path = "crates/revo-vm" }
+revo-ir = { path = "crates/revo-ir" }
+revo-compiler = { path = "crates/revo-compiler" }
+revo-backend-llvm = { path = "crates/revo-backend-llvm" }
+revo-security = { path = "crates/revo-security" }
+revo-sandbox-os = { path = "crates/revo-sandbox-os" }
+revo-package-manager = { path = "crates/revo-package-manager" }
+revo-format = { path = "crates/revo-format" }
+revo-lint = { path = "crates/revo-lint" }
+revo-ai = { path = "crates/revo-ai" }
+
+clap = { version = "4.5", features = ["derive"] }
+cranelift-codegen = "0.116"
+cranelift-frontend = "0.116"
+cranelift-module = "0.116"
+cranelift-object = "0.116"
+target-lexicon = "0.13"
+logos = "0.14"
+miette = { version = "7.4", features = ["fancy"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"

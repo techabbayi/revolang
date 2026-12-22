@@ -1,0 +1,26 @@
+[package]
+name = "revo-compiler"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+cranelift-codegen = { workspace = true }
+cranelift-frontend = { workspace = true }
+cranelift-module = { workspace = true }
+cranelift-object = { workspace = true }
+revo-ast = { workspace = true }
+revo-ir = { workspace = true }
+serde = { workspace = true }
+target-lexicon = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+revo-bytecode = { workspace = true }
+revo-interpreter = { workspace = true }
+revo-parser = { workspace = true }
+revo-semantic = { workspace = true }
+revo-vm = { workspace = true }

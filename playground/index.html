@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>REVOLANG Playground — Code in English. Think in Logic.</title>
+  <style>
+    :root {
+      --obsidian: #0d0d10;
+      --panel: #16161c;
+      --border: #2a2a35;
+      --gold: #d4af37;
+      --gold-soft: #f0d06b;
+      --text: #ececf1;
+      --muted: #9898a8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--obsidian);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 14px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      font-size: 18px;
+    }
+
+    .tagline {
+      color: var(--muted);
+      font-size: 13px;
+      margin-left: 10px;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button,
+    select {
+      background: #20202a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--gold);
+      color: #0d0d10;
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+
+    button:hover {
+      border-color: var(--gold-soft);
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 12px;
+    }
+
+    @media (max-width: 800px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pane {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .pane-head {
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    textarea {
+      flex: 1;
+      min-height: 360px;
+      background: transparent;
+      color: var(--text);
+      border: 0;
+      padding: 14px;
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 14px;
+      line-height: 1.55;
+      resize: none;
+      outline: none;
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px;
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      color: #d7e7c8;
+      flex: 1;
+    }
+
+    footer {
+      padding: 10px 20px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    a {
+      color: var(--gold-soft);
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div>
+      <span class="brand">REVOLANG</span>
+      <span class="tagline">Code in English. Think in Logic.</span>
+    </div>
+    <div class="controls">
+      <select id="examples">
+        <option value="hello">Hello World</option>
+        <option value="match">Pattern Matching</option>
+        <option value="fib">Recursive Fibonacci</option>
+        <option value="oop">Classes &amp; Inheritance</option>
+      </select>
+      <button onclick="copyShareUrl()">Share Link</button>
+      <button class="primary" onclick="runPreview()">Run (WASM Preview)</button>
+    </div>
+  </header>
+  <main>
+    <section class="pane">
+      <div class="pane-head"><span>main.revo</span><span>Obsidian &amp; Gold</span></div>
+      <textarea id="editor" spellcheck="false"></textarea>
+    </section>
+    <section class="pane">
+      <div class="pane-head"><span>Output</span><span id="status">Ready</span></div>
+      <pre id="output">Select an example or write .revo code and click "Run (WASM Preview)".</pre>
+    </section>
+  </main>
+  <footer>
+    <span>Author: <a href="https://github.com/techabbayi" target="_blank" rel="noopener">techabbayi</a> · MIT /
+      Apache-2.0</span>
+    <span>Local CLI: <code>revo main.revo</code> · Native:
+      <code>revo build main.revo --backend cranelift|llvm --release</code></span>
+  </footer>
+  <script>
+    const EXAMPLES = {
+      hello: `remember language as "REVOLANG"\nshow "Welcome to " plus language\n\nremember age as 19\nif age is at least 18 {\n    show "Eligible user"\n}`,
+      match: `remember code as 2\nmatch code {\n    case 1 { show "one" }\n    case 2 { show "two" }\n    otherwise { show "other" }\n}`,
+      fib: `create a function called fib with n {\n    if n is at most 1 {\n        return n\n    }\n    return (fib using n minus 1) plus (fib using n minus 2)\n}\nshow fib using 10`,
+      oop: `class Animal {\n    remember name as "Creature"\n    create a function called speak {\n        show this.name plus " makes a sound"\n    }\n}\nclass Dog extends Animal {\n    constructor with name {\n        update this.name to name\n    }\n    create a function called speak {\n        show this.name plus " barks"\n    }\n}\nremember d as new Dog("Rex")\nd.speak()`
+    };
+    const editor = document.getElementById("editor");
+    const output = document.getElementById("output");
+    const status = document.getElementById("status");
+    const select = document.getElementById("examples");
+
+    function loadExample(key) {
+      editor.value = EXAMPLES[key] || EXAMPLES.hello;
+    }
+    select.addEventListener("change", () => loadExample(select.value));
+
+    const hash = location.hash.slice(1);
+    if (hash.startsWith("code=")) {
+      try { editor.value = decodeURIComponent(escape(atob(hash.slice(5)))); } catch { loadExample("hello"); }
+    } else {
+      loadExample("hello");
+    }
+
+    function copyShareUrl() {
+      const encoded = btoa(unescape(encodeURIComponent(editor.value)));
+      const url = `${location.origin}${location.pathname}#code=${encoded}`;
+      navigator.clipboard?.writeText(url);
+      status.textContent = "Share link copied";
+    }
+
+    function runPreview() {
+      status.textContent = "WASM build required";
+      output.textContent =
+        "This playground shell is ready to mount a wasm-bindgen build of revo-interpreter.\n\n" +
+        "To run this snippet locally right now:\n" +
+        "  revo -c '" + editor.value.replace(/\n/g, "; ") + "'\n";
+    }
+  </script>
+</body>
+
+</html>

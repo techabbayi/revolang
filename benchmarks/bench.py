@@ -1,0 +1,10 @@
+def fib(n: int) -> int:
+    if n <= 1:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print(fib(24))
+total = 0
+for i in range(1, 10001):
+    total += i
+print(total)

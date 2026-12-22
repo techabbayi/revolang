@@ -1,0 +1,33 @@
+# Calculator demonstrating functions, English operators, and error handling
+
+create a function called add with a : Integer and b : Integer returns Integer {
+    return a plus b
+}
+
+create a function called subtract with a : Integer and b : Integer returns Integer {
+    return a minus b
+}
+
+create a function called multiply with a : Integer and b : Integer returns Integer {
+    return a multiplied by b
+}
+
+create a function called divide with a : Integer and b : Integer returns Integer {
+    if b is equal to 0 {
+        throw "cannot divide by zero"
+    }
+    return a divided by b
+}
+
+show "10 + 5 = " plus to_text(add using 10 and 5)
+show "10 - 5 = " plus to_text(subtract using 10 and 5)
+show "10 * 5 = " plus to_text(multiply using 10 and 5)
+show "10 / 5 = " plus to_text(divide using 10 and 5)
+
+try {
+    show divide using 10 and 0
+} catch err {
+    show "Caught error: " plus err.message
+} finally {
+    show "Calculator finished."
+}

@@ -1,0 +1,16 @@
+Welcome to REVOLANG v0.1.0 — Code in English. Think in Logic.
+
+What will be installed:
+  * REVOLANG CLI & Interactive REPL (revo.exe)
+  * REVOLANG IDLE Desktop IDE (revo-idle.exe) — just like Python IDLE!
+  * REVOLANG Language Server (revo-lsp.exe)
+  * Complete Programming Guide, CLI & Stdlib Documentation
+  * 9 Ready-to-Run Example .revo Programs
+  * VS Code IDE Extension (syntax highlighting, snippets, LSP)
+
+System Integration (per-user, no administrator rights required):
+  * Automatically adds REVOLANG to your User PATH
+  * Registers .revo file association & "Edit with REVOLANG IDLE" menu
+  * Creates Start Menu and Desktop shortcuts (pin to taskbar anytime!)
+
+Click Next to choose your installation folder and components.

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "REVOLANG",
+  "scopeName": "source.revo",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#numbers" },
+    { "include": "#keywords" },
+    { "include": "#types" },
+    { "include": "#constants" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.number-sign.revo", "match": "#.*$" },
+        { "name": "comment.line.double-slash.revo", "match": "//.*$" },
+        { "name": "comment.block.revo", "begin": "/\\*", "end": "\\*/" }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        { "name": "string.quoted.double.revo", "begin": "\"", "end": "\"", "patterns": [{ "name": "constant.character.escape.revo", "match": "\\\\." }] },
+        { "name": "string.quoted.single.revo", "begin": "'", "end": "'", "patterns": [{ "name": "constant.character.escape.revo", "match": "\\\\." }] }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        { "name": "constant.numeric.revo", "match": "\\b[0-9][0-9_]*(\\.[0-9][0-9_]*)?\\b" }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.revo",
+          "match": "\\b(if|otherwise|repeat|times|for|each|in|from|step|while|break|continue|return|try|catch|finally|throw)\\b"
+        },
+        {
+          "name": "keyword.declaration.revo",
+          "match": "\\b(remember|define|as|update|set|to|by|adding|subtracting|multiplying|dividing|show|ask|with|create|function|called|using|returns|import|export|class|extends|implements|interface|new|async|await)\\b"
+        },
+        {
+          "name": "keyword.operator.word.revo",
+          "match": "\\b(plus|minus|multiplied|divided|remainder|of|is|not|equal|greater|less|than|at|least|most|and|or)\\b"
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "name": "storage.type.revo",
+          "match": "\\b(Integer|Number|Text|Character|Boolean|Null|List|Map|Any|Error)\\b"
+        }
+      ]
+    },
+    "constants": {
+      "patterns": [
+        { "name": "constant.language.revo", "match": "\\b(true|false|null)\\b" }
+      ]
+    }
+  }
+}

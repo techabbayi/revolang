@@ -1,0 +1,57 @@
+{
+  "name": "revolang-vscode",
+  "displayName": "REVOLANG",
+  "description": "Official REVOLANG (.revo) syntax highlighting, snippets, and LSP integration.",
+  "version": "0.1.0",
+  "publisher": "techabbayi",
+  "author": {
+    "name": "techabbayi",
+    "url": "https://github.com/techabbayi"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/techabbayi/revolang"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Programming Languages"],
+  "activationEvents": ["onLanguage:revo"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "revo",
+        "aliases": ["REVOLANG", "revo"],
+        "extensions": [".revo"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "revo",
+        "scopeName": "source.revo",
+        "path": "./syntaxes/revo.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "revo",
+        "path": "./snippets/revo.json"
+      }
+    ],
+    "configuration": {
+      "title": "REVOLANG",
+      "properties": {
+        "revo.lsp.path": {
+          "type": "string",
+          "default": "revo-lsp",
+          "description": "Path to the revo-lsp executable."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./"
+  }
+}

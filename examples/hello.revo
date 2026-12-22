@@ -1,0 +1,11 @@
+# Hello World in REVOLANG
+remember application_name as "REVOLANG"
+remember age as 19
+
+show "Welcome to " plus application_name
+
+if age is at least 18 {
+    show "Eligible user"
+} otherwise {
+    show "Minor user"
+}

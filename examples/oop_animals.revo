@@ -1,0 +1,25 @@
+# Object-Oriented Programming in REVOLANG: classes, constructors, fields, methods, inheritance
+
+class Animal {
+    remember name as ""
+
+    constructor with name {
+        update this.name to name
+    }
+
+    create a function called speak {
+        show this.name plus " makes a sound"
+    }
+}
+
+class Dog extends Animal {
+    create a function called speak {
+        show this.name plus " barks"
+    }
+}
+
+remember generic as new Animal using "Creature"
+remember rex as new Dog using "Rex"
+
+generic.speak()
+rex.speak()

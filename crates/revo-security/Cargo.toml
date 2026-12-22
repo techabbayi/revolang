@@ -1,0 +1,22 @@
+[package]
+name = "revo-security"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+revo-runtime = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+revo-bytecode = { workspace = true }
+revo-interpreter = { workspace = true }
+revo-parser = { workspace = true }
+revo-semantic = { workspace = true }
+revo-source = { workspace = true }
+revo-stdlib = { workspace = true }
+revo-vm = { workspace = true }

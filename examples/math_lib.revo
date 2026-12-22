@@ -1,0 +1,11 @@
+# Exported helper module for modules_demo.revo
+
+remember internal_factor as 999
+
+export create a function called square with n : Integer returns Integer {
+    return n multiplied by n
+}
+
+export create a function called cube with n : Integer returns Integer {
+    return n multiplied by n multiplied by n
+}

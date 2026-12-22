@@ -1,0 +1,42 @@
+name: Bug Report
+description: Report a bug in REVOLANG compiler, interpreter, VM, stdlib, CLI, or IDLE.
+labels: ["bug", "triage"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happened vs. what you expected to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal `.revo` Reproduction
+      render: text
+      placeholder: |
+        remember x as 10
+        show x
+    validations:
+      required: true
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Execution Engine / Tool
+      options:
+        - AST Interpreter (`revo run`)
+        - Bytecode VM (`revo run --engine vm`)
+        - Native Build — Cranelift (`revo build`)
+        - Native Build — LLVM (`revo build --backend llvm`)
+        - OS Sandbox (`revo run --os-sandbox`)
+        - REVOLANG IDLE
+        - VS Code Extension / LSP
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: REVOLANG Version & OS
+      placeholder: "revo 0.1.0, Windows 11 x86_64"
+    validations:
+      required: true

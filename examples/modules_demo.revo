@@ -1,0 +1,5 @@
+# Multi-file module import demo
+import math_lib
+
+show "Square of 6 = " plus to_text(square using 6)
+show "Cube of 4 = " plus to_text(cube using 4)

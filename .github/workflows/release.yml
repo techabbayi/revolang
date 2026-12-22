@@ -1,0 +1,57 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            ext: ""
+            archive: "tar.gz"
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            ext: ".exe"
+            archive: "zip"
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            ext: ""
+            archive: "tar.gz"
+          - os: macos-13
+            target: x86_64-apple-darwin
+            ext: ""
+            archive: "tar.gz"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Build release binaries
+        run: cargo build --release --locked -p revo-cli -p revo-lsp --target ${{ matrix.target }}
+      - name: Package & checksum (Unix)
+        if: runner.os != 'Windows'
+        run: |
+          cd target/${{ matrix.target }}/release
+          tar -czf revolang-${{ matrix.target }}.tar.gz revo${{ matrix.ext }} revo-lsp${{ matrix.ext }}
+          sha256sum revo${{ matrix.ext }} revo-lsp${{ matrix.ext }} revolang-${{ matrix.target }}.tar.gz > SHA256SUMS.txt
+      - name: Package & checksum (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Set-Location "target\${{ matrix.target }}\release"
+          Compress-Archive -Path revo.exe, revo-lsp.exe -DestinationPath "revolang-${{ matrix.target }}.zip" -Force
+          Get-FileHash revo.exe, revo-lsp.exe, "revolang-${{ matrix.target }}.zip" -Algorithm SHA256 | Format-List | Out-File SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: revolang-${{ matrix.target }}
+          path: |
+            target/${{ matrix.target }}/release/revolang-${{ matrix.target }}.${{ matrix.archive }}
+            target/${{ matrix.target }}/release/SHA256SUMS.txt

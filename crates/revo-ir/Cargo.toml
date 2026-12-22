@@ -1,0 +1,13 @@
+[package]
+name = "revo-ir"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+revo-ast = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }

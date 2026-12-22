@@ -1,0 +1,16 @@
+# REVOLANG Benchmark: recursive Fibonacci + loop summation
+
+create a function called fib with n : Integer returns Integer {
+    if n is at most 1 {
+        return n
+    }
+    return (fib using n minus 1) plus (fib using n minus 2)
+}
+
+show fib using 24
+
+remember sum as 0
+repeat i from 1 to 10000 {
+    update sum by adding i
+}
+show sum

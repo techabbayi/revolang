@@ -1,0 +1,35 @@
+[package]
+name = "revo-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "revo"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+clap = { workspace = true }
+revo-ai = { workspace = true }
+revo-backend-llvm = { workspace = true }
+revo-bytecode = { workspace = true }
+revo-compiler = { workspace = true }
+revo-diagnostics = { workspace = true }
+revo-format = { workspace = true }
+revo-interpreter = { workspace = true }
+revo-ir = { workspace = true }
+revo-lexer = { workspace = true }
+revo-lint = { workspace = true }
+revo-modules = { workspace = true }
+revo-package-manager = { workspace = true }
+revo-parser = { workspace = true }
+revo-runtime = { workspace = true }
+revo-sandbox-os = { workspace = true }
+revo-security = { workspace = true }
+revo-semantic = { workspace = true }
+revo-source = { workspace = true }
+revo-vm = { workspace = true }
+serde_json = { workspace = true }

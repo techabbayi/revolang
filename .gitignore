@@ -1,0 +1,62 @@
+# Rust build artifacts
+/target/
+**/*.rs.bk
+*.pdb
+*.o
+*.obj
+*.ll
+*.exe
+*.out
+*.dll
+*.so
+*.dylib
+
+# REVOLANG local caches & build outputs
+/dist/
+/.revo-cache/
+/revo-out/
+/my_first_app/
+*.revo_tmp
+*.lock.bak
+
+# Fuzzing corpora & crash artifacts
+/fuzz/corpus/
+/fuzz/artifacts/
+/fuzz/target/
+*.profraw
+
+# Node.js / VS Code Extension packaging
+node_modules/
+/vscode-extension/node_modules/
+/vscode-extension/*.vsix
+npm-debug.log*
+
+# Secrets, environment & signing certificates (NEVER commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.cer
+*.crt
+*.jks
+*.keystore
+secrets.*
+credentials.*
+*token*
+!docs/**
+!crates/**
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+.idea/
+.vs/
+*.log
+*.tmp

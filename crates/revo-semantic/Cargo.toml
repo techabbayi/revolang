@@ -1,0 +1,18 @@
+[package]
+name = "revo-semantic"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+revo-ast = { workspace = true }
+revo-diagnostics = { workspace = true }
+revo-source = { workspace = true }
+revo-stdlib = { workspace = true }
+revo-types = { workspace = true }
+
+[dev-dependencies]
+revo-parser = { workspace = true }

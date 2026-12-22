@@ -1,0 +1,29 @@
+# Student Management System demonstrating lists, maps, and iteration
+
+remember students as [
+    { "name": "Aarav", "score": 92 },
+    { "name": "Diya", "score": 78 },
+    { "name": "Kabir", "score": 61 }
+]
+
+create a function called grade_for with score : Integer returns Text {
+    if score is at least 90 {
+        return "A"
+    } otherwise if score is at least 75 {
+        return "B"
+    } otherwise if score is at least 60 {
+        return "C"
+    } otherwise {
+        return "D"
+    }
+}
+
+remember total_score as 0
+repeat for each student in students {
+    remember g as grade_for using student.score
+    show student.name plus " - Score: " plus to_text(student.score) plus " (Grade " plus g plus ")"
+    update total_score by adding student.score
+}
+
+remember average as total_score divided by length(students)
+show "Class Average: " plus to_text(average)

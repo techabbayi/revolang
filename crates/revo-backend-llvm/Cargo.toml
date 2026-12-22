@@ -1,0 +1,16 @@
+[package]
+name = "revo-backend-llvm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+revo-ir = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+revo-parser = { workspace = true }
+revo-semantic = { workspace = true }

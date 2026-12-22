@@ -1,0 +1,13 @@
+[package]
+name = "revo-runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+revo-ast = { workspace = true }
+revo-source = { workspace = true }
+thiserror = { workspace = true }

@@ -1,0 +1,136 @@
+# REVOLANG — All Concepts Test Program
+
+# 1. Variables, constants, and types
+remember name as "Vijay"
+remember age as 19
+remember score as 92.5
+remember active as true
+define max_attempts as 5
+
+show "Name: " plus name
+show "Age: " plus to_text(age)
+show "Score: " plus to_text(score)
+show "Active: " plus to_text(active)
+show "Max Attempts: " plus to_text(max_attempts)
+
+# 2. Arithmetic (English & symbolic)
+show 10 plus 5
+show 10 minus 4
+show 6 multiplied by 7
+show 20 divided by 4
+show 17 remainder of 5
+show (2 plus 3) multiplied by 4
+
+# 3. Comparisons & logic (with short-circuiting)
+show age is at least 18
+show age is less than 25
+show age is equal to 19
+show age is not equal to 20
+show active and (age is greater than 10)
+show (not false) or false
+
+# 4. Conditionals (if / otherwise if / otherwise)
+if score is at least 90.0 {
+    show "Grade A"
+} otherwise if score is at least 75.0 {
+    show "Grade B"
+} otherwise {
+    show "Grade C"
+}
+
+# 5. Loops (repeat times, range, for each, while, break, continue)
+repeat 3 times {
+    show "Hello!"
+}
+
+remember sum as 0
+repeat i from 1 to 10 {
+    if i remainder of 2 is equal to 0 {
+        continue
+    }
+    update sum by adding i
+}
+show "Odd sum 1..10 = " plus to_text(sum)
+
+remember n as 0
+while n is less than 3 {
+    update n by adding 1
+}
+show "While ended at: " plus to_text(n)
+
+# 6. Functions, defaults, closures, and recursion
+create a function called add with a : Integer and b : Integer returns Integer {
+    return a plus b
+}
+show add using 10 and 20
+show add(100, 200)
+
+create a function called greet with person = "World" {
+    return "Hello, " plus person
+}
+show greet()
+show greet using "REVOLANG"
+
+create a function called fib with k : Integer returns Integer {
+    if k is at most 1 {
+        return k
+    }
+    return (fib using k minus 1) plus (fib using k minus 2)
+}
+show "fib(10) = " plus to_text(fib using 10)
+
+# 7. Collections (List & Map) and stdlib
+remember nums as [30, 10, 20]
+push(nums, 40)
+show nums
+show "Sorted: " plus to_text(sort(nums))
+show "Length: " plus to_text(length(nums))
+
+remember user as { "name": "Aarav", "role": "dev" }
+show user["name"]
+show user.role
+show json_stringify(user)
+
+# 8. Text & Math stdlib
+show uppercase("revolang")
+show trim("  hi  ")
+show split("a,b,c", ",")
+show abs(-42)
+show max(10, 25)
+show pow(2, 8)
+
+# 9. Error handling (try / catch / finally / throw)
+try {
+    show 10 divided by 0
+} catch err {
+    show "Caught: " plus err.kind plus " - " plus err.message
+} finally {
+    show "Finally always runs"
+}
+
+# 10. Object-Oriented Programming (class, constructor, fields, methods, extends)
+class Animal {
+    remember label as ""
+    constructor with label {
+        update this.label to label
+    }
+    create a function called speak {
+        show this.label plus " makes a sound"
+    }
+}
+
+class Dog extends Animal {
+    create a function called speak {
+        show this.label plus " barks"
+    }
+}
+
+remember d as new Dog using "Rex"
+d.speak()
+
+# 11. Async / Await syntax
+async create a function called fetch_answer {
+    return 42
+}
+remember answer as await fetch_answer()
+show "Async answer: " plus to_text(answer)

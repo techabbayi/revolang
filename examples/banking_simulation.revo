@@ -1,0 +1,30 @@
+# Banking Simulation demonstrating mutable state, closures, and validation
+
+remember balance as 1000
+
+create a function called deposit with amount : Integer {
+    if amount is at most 0 {
+        throw "deposit amount must be positive"
+    }
+    update balance by adding amount
+    show "Deposited " plus to_text(amount) plus " | Balance: " plus to_text(balance)
+}
+
+create a function called withdraw with amount : Integer {
+    if amount is greater than balance {
+        throw "insufficient funds"
+    }
+    update balance by subtracting amount
+    show "Withdrew " plus to_text(amount) plus " | Balance: " plus to_text(balance)
+}
+
+deposit using 500
+withdraw using 300
+
+try {
+    withdraw using 5000
+} catch err {
+    show "Transaction declined: " plus err.message
+}
+
+show "Final Balance: " plus to_text(balance)
