@@ -33,6 +33,9 @@ members = [
 version = "0.1.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
+authors = ["techabbayi <https://github.com/techabbayi> (Sr Digital Telugu — Telugu Developer Community, on behalf of AI Lab School India <https://github.com/AI-LAB-SCHOOL-INDIA>)"]
+repository = "https://github.com/techabbayi/revolang"
+homepage = "https://github.com/techabbayi/revolang"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

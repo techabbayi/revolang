@@ -411,7 +411,9 @@ fn opt_stmts(stmts: Vec<IrStmt>, stats: &mut OptimizationStats) -> Vec<IrStmt> {
                     IrExpr::ConstBool(true) => {
                         stats.folded_constants += 1;
                         let mut tb = opt_stmts(then_body, stats);
-                        if tb.iter().any(|s| matches!(s, IrStmt::Return(_) | IrStmt::Break | IrStmt::Continue)) {
+                        if tb.iter().any(|s| {
+                            matches!(s, IrStmt::Return(_) | IrStmt::Break | IrStmt::Continue)
+                        }) {
                             // Keep conservative termination detection simple.
                         }
                         out.append(&mut tb);
@@ -950,9 +952,18 @@ impl Lowerer {
                             IrType::I64
                         },
                     ),
-                    BinOp::Sub => (IrBinOp::Sub, if is_float { IrType::F64 } else { IrType::I64 }),
-                    BinOp::Mul => (IrBinOp::Mul, if is_float { IrType::F64 } else { IrType::I64 }),
-                    BinOp::Div => (IrBinOp::Div, if is_float { IrType::F64 } else { IrType::I64 }),
+                    BinOp::Sub => (
+                        IrBinOp::Sub,
+                        if is_float { IrType::F64 } else { IrType::I64 },
+                    ),
+                    BinOp::Mul => (
+                        IrBinOp::Mul,
+                        if is_float { IrType::F64 } else { IrType::I64 },
+                    ),
+                    BinOp::Div => (
+                        IrBinOp::Div,
+                        if is_float { IrType::F64 } else { IrType::I64 },
+                    ),
                     BinOp::Rem => (IrBinOp::Rem, IrType::I64),
                     BinOp::Eq => (IrBinOp::Eq, IrType::Bool),
                     BinOp::NotEq => (IrBinOp::NotEq, IrType::Bool),
@@ -982,7 +993,13 @@ impl Lowerer {
                 for a in args {
                     ir_args.push(self.lower_expr(&a.value, vars)?.0);
                 }
-                Ok((IrExpr::Call { callee: name.clone(), args: ir_args }, IrType::I64))
+                Ok((
+                    IrExpr::Call {
+                        callee: name.clone(),
+                        args: ir_args,
+                    },
+                    IrType::I64,
+                ))
             }
             ExprKind::List(items) => {
                 let mut ir_items = Vec::with_capacity(items.len());
@@ -994,10 +1011,7 @@ impl Lowerer {
             ExprKind::Map(entries) => {
                 let mut ir_entries = Vec::with_capacity(entries.len());
                 for (k, v) in entries {
-                    ir_entries.push((
-                        self.lower_expr(k, vars)?.0,
-                        self.lower_expr(v, vars)?.0,
-                    ));
+                    ir_entries.push((self.lower_expr(k, vars)?.0, self.lower_expr(v, vars)?.0));
                 }
                 Ok((IrExpr::Map(ir_entries), IrType::Map))
             }

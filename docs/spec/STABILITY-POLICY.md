@@ -1,6 +1,8 @@
 # REVOLANG Stability & Backwards Compatibility Policy
 
 **Author:** techabbayi (<https://github.com/techabbayi>)  
+**Organization:** Sr Digital Telugu — Telugu Developer Community (on behalf of [AI Lab School India](https://github.com/AI-LAB-SCHOOL-INDIA))  
+**Copyright:** © 2026 techabbayi | Sr Digital Telugu — AI Lab School India  
 **Status:** Pre-1.0 Stabilization Policy (targeting `v1.0.0`)
 
 ## 1. Semantic Versioning

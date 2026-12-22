@@ -104,7 +104,10 @@ impl ReplSession {
 }
 
 /// Execute a validated program with live stdout/stdin.
-pub fn execute(program: &Program, config: InterpreterConfig) -> Result<ExecutionSummary, RuntimeError> {
+pub fn execute(
+    program: &Program,
+    config: InterpreterConfig,
+) -> Result<ExecutionSummary, RuntimeError> {
     let mut interp = Interpreter::new(config, OutputSink::Stdout, None);
     interp.run_program(program)?;
     Ok(ExecutionSummary {
@@ -163,7 +166,11 @@ struct Interpreter {
 }
 
 impl Interpreter {
-    fn new(config: InterpreterConfig, output: OutputSink, stdin_lines: Option<Vec<String>>) -> Self {
+    fn new(
+        config: InterpreterConfig,
+        output: OutputSink,
+        stdin_lines: Option<Vec<String>>,
+    ) -> Self {
         let global = Environment::new_root();
         for &name in revo_stdlib::STDLIB_FUNCTIONS {
             global.define(name, Value::Builtin(name), false);
@@ -230,8 +237,10 @@ impl Interpreter {
                 Stmt::Export { decl, .. } => decl.as_ref(),
                 other => other,
             };
-            if matches!(actual, Stmt::FuncDecl { .. } | Stmt::ClassDecl { .. } | Stmt::Import { .. })
-            {
+            if matches!(
+                actual,
+                Stmt::FuncDecl { .. } | Stmt::ClassDecl { .. } | Stmt::Import { .. }
+            ) {
                 continue;
             }
             match self.exec_stmt(actual, &env)? {
@@ -298,10 +307,9 @@ impl Interpreter {
             let _ = io::stdout().flush();
         }
         let mut line = String::new();
-        io::stdin()
-            .lock()
-            .read_line(&mut line)
-            .map_err(|e| RuntimeError::new("IoError", format!("failed reading stdin: {e}"), span))?;
+        io::stdin().lock().read_line(&mut line).map_err(|e| {
+            RuntimeError::new("IoError", format!("failed reading stdin: {e}"), span)
+        })?;
         Ok(line.trim_end_matches(&['\r', '\n'][..]).to_string())
     }
 
@@ -312,7 +320,11 @@ impl Interpreter {
         err
     }
 
-    fn exec_block(&mut self, block: &Block, parent: &Environment) -> Result<ControlFlow, RuntimeError> {
+    fn exec_block(
+        &mut self,
+        block: &Block,
+        parent: &Environment,
+    ) -> Result<ControlFlow, RuntimeError> {
         let scope = parent.child();
         for stmt in &block.statements {
             let cf = self.exec_stmt(stmt, &scope)?;
@@ -488,7 +500,10 @@ impl Interpreter {
                         other => {
                             return Err(RuntimeError::new(
                                 "TypeError",
-                                format!("`if` condition must be Boolean, got `{}`", other.type_name()),
+                                format!(
+                                    "`if` condition must be Boolean, got `{}`",
+                                    other.type_name()
+                                ),
                                 br.condition.span,
                             ));
                         }
@@ -525,7 +540,10 @@ impl Interpreter {
                     other => {
                         return Err(RuntimeError::new(
                             "TypeError",
-                            format!("`repeat` count must be Integer, got `{}`", other.type_name()),
+                            format!(
+                                "`repeat` count must be Integer, got `{}`",
+                                other.type_name()
+                            ),
                             count.span,
                         ));
                     }
@@ -639,7 +657,10 @@ impl Interpreter {
                         other => {
                             return Err(RuntimeError::new(
                                 "TypeError",
-                                format!("`while` condition must be Boolean, got `{}`", other.type_name()),
+                                format!(
+                                    "`while` condition must be Boolean, got `{}`",
+                                    other.type_name()
+                                ),
                                 condition.span,
                             ));
                         }
@@ -753,8 +774,10 @@ impl Interpreter {
                 for item in items {
                     out.push(self.eval_expr(item, env)?);
                 }
-                self.guard
-                    .charge_heap(out.len().saturating_mul(std::mem::size_of::<Value>()), expr.span)?;
+                self.guard.charge_heap(
+                    out.len().saturating_mul(std::mem::size_of::<Value>()),
+                    expr.span,
+                )?;
                 let rc = Rc::new(RefCell::new(out));
                 self.collector.track_list(&rc);
                 Ok(Value::List(rc))
@@ -777,14 +800,23 @@ impl Interpreter {
             ExprKind::Unary { op, operand } => {
                 let v = self.eval_expr(operand, env)?;
                 match (op, v) {
-                    (UnaryOp::Neg, Value::Integer(n)) => n.checked_neg().map(Value::Integer).ok_or_else(|| {
-                        RuntimeError::new("OverflowError", "integer negation overflowed", expr.span)
-                    }),
+                    (UnaryOp::Neg, Value::Integer(n)) => {
+                        n.checked_neg().map(Value::Integer).ok_or_else(|| {
+                            RuntimeError::new(
+                                "OverflowError",
+                                "integer negation overflowed",
+                                expr.span,
+                            )
+                        })
+                    }
                     (UnaryOp::Neg, Value::Number(n)) => Ok(Value::Number(-n)),
                     (UnaryOp::Not, Value::Boolean(b)) => Ok(Value::Boolean(!b)),
                     (_, other) => Err(RuntimeError::new(
                         "TypeError",
-                        format!("invalid operand type `{}` for unary operator", other.type_name()),
+                        format!(
+                            "invalid operand type `{}` for unary operator",
+                            other.type_name()
+                        ),
                         operand.span,
                     )),
                 }
@@ -867,16 +899,13 @@ impl Interpreter {
                                 expr.span,
                             ));
                         }
-                        s.chars()
-                            .nth(i as usize)
-                            .map(Value::Char)
-                            .ok_or_else(|| {
-                                RuntimeError::new(
-                                    "IndexError",
-                                    format!("index {i} out of bounds for text"),
-                                    expr.span,
-                                )
-                            })
+                        s.chars().nth(i as usize).map(Value::Char).ok_or_else(|| {
+                            RuntimeError::new(
+                                "IndexError",
+                                format!("index {i} out of bounds for text"),
+                                expr.span,
+                            )
+                        })
                     }
                     (other, _) => Err(RuntimeError::new(
                         "TypeError",
@@ -940,14 +969,7 @@ impl Interpreter {
                         }
                         if let Some(method) = self.lookup_method(&class_name, &field.name) {
                             let bound_env = self.global.child();
-                            bound_env.define(
-                                "this",
-                                Value::Object {
-                                    class_name,
-                                    fields,
-                                },
-                                false,
-                            );
+                            bound_env.define("this", Value::Object { class_name, fields }, false);
                             return Ok(Value::Function(Rc::new(FunctionValue {
                                 name: method.name.name,
                                 params: method.params,
@@ -957,17 +979,16 @@ impl Interpreter {
                         }
                         Err(RuntimeError::new(
                             "AttributeError",
-                            format!("class `{class_name}` has no field or method `{}`", field.name),
+                            format!(
+                                "class `{class_name}` has no field or method `{}`",
+                                field.name
+                            ),
                             field.span,
                         ))
                     }
                     other => Err(RuntimeError::new(
                         "AttributeError",
-                        format!(
-                            "type `{}` has no field `{}`",
-                            other.type_name(),
-                            field.name
-                        ),
+                        format!("type `{}` has no field `{}`", other.type_name(), field.name),
                         field.span,
                     )),
                 }
@@ -975,7 +996,12 @@ impl Interpreter {
         }
     }
 
-    fn eval_await(&mut self, inner: &Expr, env: &Environment, span: Span) -> Result<Value, RuntimeError> {
+    fn eval_await(
+        &mut self,
+        inner: &Expr,
+        env: &Environment,
+        span: Span,
+    ) -> Result<Value, RuntimeError> {
         // When awaiting a call to a top-level user-defined function with Send-safe scalar/text
         // arguments, execute it on a real OS worker thread via `revo_concurrency::spawn_task`.
         if let ExprKind::Call { callee, args } = &inner.kind {
@@ -986,7 +1012,9 @@ impl Interpreter {
                     for arg in args {
                         let v = self.eval_expr(&arg.value, env)?;
                         match to_send_value(&v) {
-                            Some(sv) => send_args.push((arg.name.as_ref().map(|n| n.name.clone()), sv)),
+                            Some(sv) => {
+                                send_args.push((arg.name.as_ref().map(|n| n.name.clone()), sv))
+                            }
                             None => {
                                 can_spawn = false;
                                 break;
@@ -1183,7 +1211,12 @@ fn expect_int(val: Value, span: Span) -> Result<i64, RuntimeError> {
     }
 }
 
-fn apply_mutation(cur: Value, op: MutationOp, rhs: Value, span: Span) -> Result<Value, RuntimeError> {
+fn apply_mutation(
+    cur: Value,
+    op: MutationOp,
+    rhs: Value,
+    span: Span,
+) -> Result<Value, RuntimeError> {
     let bin = match op {
         MutationOp::Add => BinOp::Add,
         MutationOp::Sub => BinOp::Sub,
@@ -1196,10 +1229,11 @@ fn apply_mutation(cur: Value, op: MutationOp, rhs: Value, span: Span) -> Result<
 fn eval_binary(op: BinOp, lv: Value, rv: Value, span: Span) -> Result<Value, RuntimeError> {
     match op {
         BinOp::Add => match (lv, rv) {
-            (Value::Integer(a), Value::Integer(b)) => a
-                .checked_add(b)
-                .map(Value::Integer)
-                .ok_or_else(|| RuntimeError::new("OverflowError", "integer addition overflowed", span)),
+            (Value::Integer(a), Value::Integer(b)) => {
+                a.checked_add(b).map(Value::Integer).ok_or_else(|| {
+                    RuntimeError::new("OverflowError", "integer addition overflowed", span)
+                })
+            }
             (Value::Number(a), Value::Number(b)) => Ok(Value::Number(a + b)),
             (Value::Text(a), Value::Text(b)) => Ok(Value::Text(format!("{a}{b}"))),
             (a, b) => Err(RuntimeError::new(
@@ -1209,26 +1243,36 @@ fn eval_binary(op: BinOp, lv: Value, rv: Value, span: Span) -> Result<Value, Run
             )),
         },
         BinOp::Sub => match (lv, rv) {
-            (Value::Integer(a), Value::Integer(b)) => a
-                .checked_sub(b)
-                .map(Value::Integer)
-                .ok_or_else(|| RuntimeError::new("OverflowError", "integer subtraction overflowed", span)),
+            (Value::Integer(a), Value::Integer(b)) => {
+                a.checked_sub(b).map(Value::Integer).ok_or_else(|| {
+                    RuntimeError::new("OverflowError", "integer subtraction overflowed", span)
+                })
+            }
             (Value::Number(a), Value::Number(b)) => Ok(Value::Number(a - b)),
             (a, b) => Err(RuntimeError::new(
                 "TypeError",
-                format!("cannot subtract `{}` and `{}`", a.type_name(), b.type_name()),
+                format!(
+                    "cannot subtract `{}` and `{}`",
+                    a.type_name(),
+                    b.type_name()
+                ),
                 span,
             )),
         },
         BinOp::Mul => match (lv, rv) {
-            (Value::Integer(a), Value::Integer(b)) => a
-                .checked_mul(b)
-                .map(Value::Integer)
-                .ok_or_else(|| RuntimeError::new("OverflowError", "integer multiplication overflowed", span)),
+            (Value::Integer(a), Value::Integer(b)) => {
+                a.checked_mul(b).map(Value::Integer).ok_or_else(|| {
+                    RuntimeError::new("OverflowError", "integer multiplication overflowed", span)
+                })
+            }
             (Value::Number(a), Value::Number(b)) => Ok(Value::Number(a * b)),
             (a, b) => Err(RuntimeError::new(
                 "TypeError",
-                format!("cannot multiply `{}` and `{}`", a.type_name(), b.type_name()),
+                format!(
+                    "cannot multiply `{}` and `{}`",
+                    a.type_name(),
+                    b.type_name()
+                ),
                 span,
             )),
         },
@@ -1238,10 +1282,11 @@ fn eval_binary(op: BinOp, lv: Value, rv: Value, span: Span) -> Result<Value, Run
                 "division by zero",
                 span,
             )),
-            (Value::Integer(a), Value::Integer(b)) => a
-                .checked_div(b)
-                .map(Value::Integer)
-                .ok_or_else(|| RuntimeError::new("OverflowError", "integer division overflowed", span)),
+            (Value::Integer(a), Value::Integer(b)) => {
+                a.checked_div(b).map(Value::Integer).ok_or_else(|| {
+                    RuntimeError::new("OverflowError", "integer division overflowed", span)
+                })
+            }
             (Value::Number(_), Value::Number(0.0)) => Err(RuntimeError::new(
                 "DivisionByZeroError",
                 "division by zero",
@@ -1260,10 +1305,11 @@ fn eval_binary(op: BinOp, lv: Value, rv: Value, span: Span) -> Result<Value, Run
                 "remainder by zero",
                 span,
             )),
-            (Value::Integer(a), Value::Integer(b)) => a
-                .checked_rem(b)
-                .map(Value::Integer)
-                .ok_or_else(|| RuntimeError::new("OverflowError", "integer remainder overflowed", span)),
+            (Value::Integer(a), Value::Integer(b)) => {
+                a.checked_rem(b).map(Value::Integer).ok_or_else(|| {
+                    RuntimeError::new("OverflowError", "integer remainder overflowed", span)
+                })
+            }
             (Value::Number(_), Value::Number(0.0)) => Err(RuntimeError::new(
                 "DivisionByZeroError",
                 "remainder by zero",
@@ -1272,7 +1318,11 @@ fn eval_binary(op: BinOp, lv: Value, rv: Value, span: Span) -> Result<Value, Run
             (Value::Number(a), Value::Number(b)) => Ok(Value::Number(a % b)),
             (a, b) => Err(RuntimeError::new(
                 "TypeError",
-                format!("cannot compute remainder of `{}` and `{}`", a.type_name(), b.type_name()),
+                format!(
+                    "cannot compute remainder of `{}` and `{}`",
+                    a.type_name(),
+                    b.type_name()
+                ),
                 span,
             )),
         },
@@ -1287,7 +1337,11 @@ fn eval_binary(op: BinOp, lv: Value, rv: Value, span: Span) -> Result<Value, Run
                 _ => {
                     return Err(RuntimeError::new(
                         "TypeError",
-                        format!("cannot compare `{}` and `{}`", lv.type_name(), rv.type_name()),
+                        format!(
+                            "cannot compare `{}` and `{}`",
+                            lv.type_name(),
+                            rv.type_name()
+                        ),
                         span,
                     ));
                 }
@@ -1295,9 +1349,15 @@ fn eval_binary(op: BinOp, lv: Value, rv: Value, span: Span) -> Result<Value, Run
             let res = matches!(
                 (op, ord),
                 (BinOp::Lt, Some(std::cmp::Ordering::Less))
-                    | (BinOp::LtEq, Some(std::cmp::Ordering::Less | std::cmp::Ordering::Equal))
+                    | (
+                        BinOp::LtEq,
+                        Some(std::cmp::Ordering::Less | std::cmp::Ordering::Equal)
+                    )
                     | (BinOp::Gt, Some(std::cmp::Ordering::Greater))
-                    | (BinOp::GtEq, Some(std::cmp::Ordering::Greater | std::cmp::Ordering::Equal))
+                    | (
+                        BinOp::GtEq,
+                        Some(std::cmp::Ordering::Greater | std::cmp::Ordering::Equal)
+                    )
             );
             Ok(Value::Boolean(res))
         }
@@ -1343,7 +1403,11 @@ mod tests {
 
     fn run(src: &str) -> Vec<String> {
         let parsed = revo_parser::parse(src);
-        assert!(parsed.diagnostics.is_empty(), "parse errors: {:?}", parsed.diagnostics);
+        assert!(
+            parsed.diagnostics.is_empty(),
+            "parse errors: {:?}",
+            parsed.diagnostics
+        );
         let sem = revo_semantic::analyze(&parsed.program);
         assert!(sem.is_ok(), "semantic errors: {:?}", sem.diagnostics);
         execute_captured(&parsed.program, InterpreterConfig::default(), vec![])

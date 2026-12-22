@@ -2,6 +2,8 @@
 
 **Status:** Release Candidate (frozen core syntax & semantics; pre-`v1.0.0`)  
 **Author:** techabbayi (<https://github.com/techabbayi>)  
+**Organization:** Sr Digital Telugu — Telugu Developer Community (on behalf of [AI Lab School India](https://github.com/AI-LAB-SCHOOL-INDIA))  
+**Copyright:** © 2026 techabbayi | Sr Digital Telugu — AI Lab School India  
 **Source extension:** `.revo`  
 **CLI binary:** `revo`  
 **Implementation language:** Rust (26-crate workspace; 25 crates `unsafe_code = "forbid"`)  

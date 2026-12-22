@@ -181,12 +181,12 @@ pub fn call_stdlib(
         "contains" => {
             expect_argc(name, &args, 2, span)?;
             match &args[0] {
-                Value::List(list) => {
-                    Ok(Value::Boolean(list.borrow().iter().any(|x| x.equals(&args[1]))))
-                }
-                Value::Map(map) => {
-                    Ok(Value::Boolean(map.borrow().contains_key(&args[1].to_string())))
-                }
+                Value::List(list) => Ok(Value::Boolean(
+                    list.borrow().iter().any(|x| x.equals(&args[1])),
+                )),
+                Value::Map(map) => Ok(Value::Boolean(
+                    map.borrow().contains_key(&args[1].to_string()),
+                )),
                 Value::Text(s) => Ok(Value::Boolean(s.contains(&args[1].to_string()))),
                 other => Err(type_err(name, other.type_name(), span)),
             }
@@ -279,11 +279,15 @@ pub fn call_stdlib(
             _ => Err(arg_err("`replace` expects (Text, Text, Text)", span)),
         },
         "starts_with" => match args.as_slice() {
-            [Value::Text(s), Value::Text(prefix)] => Ok(Value::Boolean(s.starts_with(prefix.as_str()))),
+            [Value::Text(s), Value::Text(prefix)] => {
+                Ok(Value::Boolean(s.starts_with(prefix.as_str())))
+            }
             _ => Err(arg_err("`starts_with` expects (Text, Text)", span)),
         },
         "ends_with" => match args.as_slice() {
-            [Value::Text(s), Value::Text(suffix)] => Ok(Value::Boolean(s.ends_with(suffix.as_str()))),
+            [Value::Text(s), Value::Text(suffix)] => {
+                Ok(Value::Boolean(s.ends_with(suffix.as_str())))
+            }
             _ => Err(arg_err("`ends_with` expects (Text, Text)", span)),
         },
         "substring" => match args.as_slice() {
@@ -293,7 +297,10 @@ pub fn call_stdlib(
                 let sub: String = s.chars().skip(st).take(en - st).collect();
                 Ok(Value::Text(sub))
             }
-            _ => Err(arg_err("`substring` expects (Text, Integer, Integer)", span)),
+            _ => Err(arg_err(
+                "`substring` expects (Text, Integer, Integer)",
+                span,
+            )),
         },
 
         // ---- math ----
@@ -378,9 +385,9 @@ pub fn call_stdlib(
         "json_stringify" => {
             expect_argc(name, &args, 1, span)?;
             let jv = value_to_json(&args[0]);
-            serde_json::to_string(&jv)
-                .map(Value::Text)
-                .map_err(|e| RuntimeError::new("JsonError", format!("JSON serialize failed: {e}"), span))
+            serde_json::to_string(&jv).map(Value::Text).map_err(|e| {
+                RuntimeError::new("JsonError", format!("JSON serialize failed: {e}"), span)
+            })
         }
 
         // ---- paths & files (capability-gated) ----
@@ -487,7 +494,9 @@ pub fn call_stdlib(
         "datetime_now" => {
             expect_argc(name, &args, 0, span)?;
             let (y, m, d, hh, mm, ss) = current_utc_ymdhms();
-            Ok(Value::Text(format!("{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}")))
+            Ok(Value::Text(format!(
+                "{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}"
+            )))
         }
 
         // ---- csv ----
@@ -541,13 +550,20 @@ pub fn call_stdlib(
                         .create(true)
                         .append(true)
                         .open(p)
-                        .map_err(|e| RuntimeError::new("IoError", format!("failed opening `{p}`: {e}"), span))?;
-                    f.write_all(content.as_bytes())
-                        .map_err(|e| RuntimeError::new("IoError", format!("failed appending `{p}`: {e}"), span))?;
+                        .map_err(|e| {
+                            RuntimeError::new("IoError", format!("failed opening `{p}`: {e}"), span)
+                        })?;
+                    f.write_all(content.as_bytes()).map_err(|e| {
+                        RuntimeError::new("IoError", format!("failed appending `{p}`: {e}"), span)
+                    })?;
                     Ok(Value::Null)
                 }
                 (a, b) => Err(arg_err(
-                    &format!("`file_append` expects (Text, Text), got ({}, {})", a.type_name(), b.type_name()),
+                    &format!(
+                        "`file_append` expects (Text, Text), got ({}, {})",
+                        a.type_name(),
+                        b.type_name()
+                    ),
                     span,
                 )),
             }
@@ -565,16 +581,25 @@ pub fn call_stdlib(
                 (Value::Text(p), Value::Text(content)) => {
                     let target = Path::new(p);
                     let tmp = target.with_extension("revo_tmp");
-                    std::fs::write(&tmp, content)
-                        .map_err(|e| RuntimeError::new("IoError", format!("failed writing temp file: {e}"), span))?;
+                    std::fs::write(&tmp, content).map_err(|e| {
+                        RuntimeError::new("IoError", format!("failed writing temp file: {e}"), span)
+                    })?;
                     std::fs::rename(&tmp, target).map_err(|e| {
                         let _ = std::fs::remove_file(&tmp);
-                        RuntimeError::new("IoError", format!("failed atomic rename to `{p}`: {e}"), span)
+                        RuntimeError::new(
+                            "IoError",
+                            format!("failed atomic rename to `{p}`: {e}"),
+                            span,
+                        )
                     })?;
                     Ok(Value::Null)
                 }
                 (a, b) => Err(arg_err(
-                    &format!("`file_write_atomic` expects (Text, Text), got ({}, {})", a.type_name(), b.type_name()),
+                    &format!(
+                        "`file_write_atomic` expects (Text, Text), got ({}, {})",
+                        a.type_name(),
+                        b.type_name()
+                    ),
                     span,
                 )),
             }
@@ -590,8 +615,9 @@ pub fn call_stdlib(
             expect_argc(name, &args, 1, span)?;
             match &args[0] {
                 Value::Text(p) => {
-                    std::fs::remove_file(p)
-                        .map_err(|e| RuntimeError::new("IoError", format!("failed deleting `{p}`: {e}"), span))?;
+                    std::fs::remove_file(p).map_err(|e| {
+                        RuntimeError::new("IoError", format!("failed deleting `{p}`: {e}"), span)
+                    })?;
                     Ok(Value::Null)
                 }
                 other => Err(type_err(name, other.type_name(), span)),
@@ -609,8 +635,9 @@ pub fn call_stdlib(
             match &args[0] {
                 Value::Text(p) => {
                     let mut names = Vec::new();
-                    let entries = std::fs::read_dir(p)
-                        .map_err(|e| RuntimeError::new("IoError", format!("failed listing `{p}`: {e}"), span))?;
+                    let entries = std::fs::read_dir(p).map_err(|e| {
+                        RuntimeError::new("IoError", format!("failed listing `{p}`: {e}"), span)
+                    })?;
                     for entry in entries.flatten() {
                         names.push(entry.file_name().to_string_lossy().into_owned());
                     }
@@ -640,7 +667,11 @@ pub fn call_stdlib(
                         .args(["-sS", "-L", "--max-time", "15", url])
                         .output()
                         .map_err(|e| {
-                            RuntimeError::new("NetworkError", format!("failed invoking curl: {e}"), span)
+                            RuntimeError::new(
+                                "NetworkError",
+                                format!("failed invoking curl: {e}"),
+                                span,
+                            )
                         })?;
                     if !out.status.success() {
                         return Err(RuntimeError::new(
@@ -653,7 +684,9 @@ pub fn call_stdlib(
                             span,
                         ));
                     }
-                    Ok(Value::Text(String::from_utf8_lossy(&out.stdout).into_owned()))
+                    Ok(Value::Text(
+                        String::from_utf8_lossy(&out.stdout).into_owned(),
+                    ))
                 }
                 _ => Err(arg_err("`http_get` expects (Text)", span)),
             }
@@ -684,12 +717,18 @@ pub fn call_stdlib(
                     let pairs: Vec<Value> = la
                         .iter()
                         .zip(lb.iter())
-                        .map(|(x, y)| Value::List(Rc::new(RefCell::new(vec![x.clone(), y.clone()]))))
+                        .map(|(x, y)| {
+                            Value::List(Rc::new(RefCell::new(vec![x.clone(), y.clone()])))
+                        })
                         .collect();
                     Ok(Value::List(Rc::new(RefCell::new(pairs))))
                 }
                 (a, b) => Err(arg_err(
-                    &format!("`zip` expects (List, List), got ({}, {})", a.type_name(), b.type_name()),
+                    &format!(
+                        "`zip` expects (List, List), got ({}, {})",
+                        a.type_name(),
+                        b.type_name()
+                    ),
                     span,
                 )),
             }
@@ -707,10 +746,14 @@ pub fn call_stdlib(
             expect_argc(name, &args, 1, span)?;
             match &args[0] {
                 Value::Text(s) => {
-                    let bytes = b64_decode(s)
-                        .map_err(|msg| RuntimeError::new("ValueError", msg, span))?;
+                    let bytes =
+                        b64_decode(s).map_err(|msg| RuntimeError::new("ValueError", msg, span))?;
                     let text = String::from_utf8(bytes).map_err(|e| {
-                        RuntimeError::new("ValueError", format!("decoded base64 is not UTF-8: {e}"), span)
+                        RuntimeError::new(
+                            "ValueError",
+                            format!("decoded base64 is not UTF-8: {e}"),
+                            span,
+                        )
                     })?;
                     Ok(Value::Text(text))
                 }
@@ -777,7 +820,11 @@ pub fn call_stdlib(
                                     f_acc += *n as f64;
                                 } else {
                                     i_acc = i_acc.checked_add(*n).ok_or_else(|| {
-                                        RuntimeError::new("OverflowError", "integer sum overflowed", span)
+                                        RuntimeError::new(
+                                            "OverflowError",
+                                            "integer sum overflowed",
+                                            span,
+                                        )
                                     })?;
                                 }
                             }
@@ -861,7 +908,11 @@ pub fn call_stdlib(
                     Ok(Value::List(Rc::new(RefCell::new(chunks))))
                 }
                 (a, b) => Err(arg_err(
-                    &format!("`chunk` expects (List, Integer), got ({}, {})", a.type_name(), b.type_name()),
+                    &format!(
+                        "`chunk` expects (List, Integer), got ({}, {})",
+                        a.type_name(),
+                        b.type_name()
+                    ),
                     span,
                 )),
             }
@@ -892,10 +943,18 @@ pub fn call_stdlib(
     }
 }
 
-fn expect_argc(name: &str, args: &[Value], expected: usize, span: Span) -> Result<(), RuntimeError> {
+fn expect_argc(
+    name: &str,
+    args: &[Value],
+    expected: usize,
+    span: Span,
+) -> Result<(), RuntimeError> {
     if args.len() != expected {
         return Err(arg_err(
-            &format!("`{name}` expects {expected} argument(s), got {}", args.len()),
+            &format!(
+                "`{name}` expects {expected} argument(s), got {}",
+                args.len()
+            ),
             span,
         ));
     }
@@ -1069,7 +1128,11 @@ pub fn validate_http_url(url: &str) -> Result<(), String> {
     let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
     let host_port = authority.rsplit('@').next().unwrap_or(authority);
     let host = if host_port.starts_with('[') {
-        host_port.trim_start_matches('[').split(']').next().unwrap_or("")
+        host_port
+            .trim_start_matches('[')
+            .split(']')
+            .next()
+            .unwrap_or("")
     } else {
         host_port.split(':').next().unwrap_or("")
     }
@@ -1079,7 +1142,9 @@ pub fn validate_http_url(url: &str) -> Result<(), String> {
         return Err("URL host is empty".to_string());
     }
     if host == "localhost" || host == "::1" || host == "0.0.0.0" || host.ends_with(".localhost") {
-        return Err(format!("SSRF blocked: host `{host}` is loopback/unspecified"));
+        return Err(format!(
+            "SSRF blocked: host `{host}` is loopback/unspecified"
+        ));
     }
     if let Ok(ip) = host.parse::<std::net::Ipv4Addr>() {
         let octets = ip.octets();
@@ -1095,8 +1160,7 @@ pub fn validate_http_url(url: &str) -> Result<(), String> {
     Ok(())
 }
 
-const B64_ALPHABET: &[u8; 64] =
-    b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+const B64_ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 fn b64_encode(input: &[u8]) -> String {
     let mut out = String::with_capacity(input.len().div_ceil(3) * 4);
@@ -1133,10 +1197,7 @@ fn b64_val(b: u8) -> Option<u8> {
 }
 
 fn b64_decode(input: &str) -> Result<Vec<u8>, String> {
-    let clean: Vec<u8> = input
-        .bytes()
-        .filter(|b| !b.is_ascii_whitespace())
-        .collect();
+    let clean: Vec<u8> = input.bytes().filter(|b| !b.is_ascii_whitespace()).collect();
     if !clean.len().is_multiple_of(4) {
         return Err("invalid base64 length".to_string());
     }
@@ -1159,18 +1220,20 @@ fn b64_decode(input: &str) -> Result<Vec<u8>, String> {
 
 fn os_sha256(bytes: &[u8]) -> Result<String, String> {
     const K: [u32; 64] = [
-        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
-        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
-        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
-        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
-        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
-        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
-        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
-        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4,
+        0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe,
+        0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f,
+        0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
+        0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc,
+        0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b,
+        0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116,
+        0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7,
+        0xc67178f2,
     ];
     let mut h: [u32; 8] = [
-        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
-        0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
+        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab,
+        0x5be0cd19,
     ];
 
     let bit_len = (bytes.len() as u64).wrapping_mul(8);
@@ -1191,14 +1254,21 @@ fn os_sha256(bytes: &[u8]) -> Result<String, String> {
         for i in 16..64 {
             let s0 = w[i - 15].rotate_right(7) ^ w[i - 15].rotate_right(18) ^ (w[i - 15] >> 3);
             let s1 = w[i - 2].rotate_right(17) ^ w[i - 2].rotate_right(19) ^ (w[i - 2] >> 10);
-            w[i] = w[i - 16].wrapping_add(s0).wrapping_add(w[i - 7]).wrapping_add(s1);
+            w[i] = w[i - 16]
+                .wrapping_add(s0)
+                .wrapping_add(w[i - 7])
+                .wrapping_add(s1);
         }
 
         let [mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut hh] = h;
         for i in 0..64 {
             let s1 = e.rotate_right(6) ^ e.rotate_right(11) ^ e.rotate_right(25);
             let ch = (e & f) ^ ((!e) & g);
-            let t1 = hh.wrapping_add(s1).wrapping_add(ch).wrapping_add(K[i]).wrapping_add(w[i]);
+            let t1 = hh
+                .wrapping_add(s1)
+                .wrapping_add(ch)
+                .wrapping_add(K[i])
+                .wrapping_add(w[i]);
             let s0 = a.rotate_right(2) ^ a.rotate_right(13) ^ a.rotate_right(22);
             let maj = (a & b) ^ (a & c) ^ (b & c);
             let t2 = s0.wrapping_add(maj);
@@ -1236,12 +1306,20 @@ mod tests {
     #[test]
     fn random_date_csv_and_http_capability_gate() {
         let caps = Capabilities::default();
-        let r = call_stdlib("random_int", vec![Value::Integer(1), Value::Integer(10)], &caps, Span::default()).unwrap();
+        let r = call_stdlib(
+            "random_int",
+            vec![Value::Integer(1), Value::Integer(10)],
+            &caps,
+            Span::default(),
+        )
+        .unwrap();
         match r {
             Value::Integer(n) => assert!((1..=10).contains(&n)),
             other => panic!("expected Integer, got {other:?}"),
         }
-        let today = call_stdlib("date_today", vec![], &caps, Span::default()).unwrap().to_string();
+        let today = call_stdlib("date_today", vec![], &caps, Span::default())
+            .unwrap()
+            .to_string();
         assert_eq!(today.len(), 10);
 
         let parsed = call_stdlib(
@@ -1251,10 +1329,18 @@ mod tests {
             Span::default(),
         )
         .unwrap();
-        let round = call_stdlib("csv_stringify", vec![parsed], &caps, Span::default()).unwrap().to_string();
+        let round = call_stdlib("csv_stringify", vec![parsed], &caps, Span::default())
+            .unwrap()
+            .to_string();
         assert!(round.contains("\"Aarav, Jr\",dev"));
 
-        let err = call_stdlib("http_get", vec![Value::Text("https://example.com".into())], &caps, Span::default()).unwrap_err();
+        let err = call_stdlib(
+            "http_get",
+            vec![Value::Text("https://example.com".into())],
+            &caps,
+            Span::default(),
+        )
+        .unwrap_err();
         assert_eq!(err.kind, "PermissionError");
     }
 
@@ -1271,16 +1357,34 @@ mod tests {
         let s = call_stdlib("json_stringify", vec![parsed], &caps, Span::default()).unwrap();
         assert_eq!(s.to_string(), r#"{"name":"revo","v":1}"#);
 
-        let up = call_stdlib("uppercase", vec![Value::Text("revo".into())], &caps, Span::default()).unwrap();
+        let up = call_stdlib(
+            "uppercase",
+            vec![Value::Text("revo".into())],
+            &caps,
+            Span::default(),
+        )
+        .unwrap();
         assert_eq!(up.to_string(), "REVO");
     }
 
     #[test]
     fn file_and_env_capabilities_denied_by_default() {
         let caps = Capabilities::default();
-        let err = call_stdlib("file_read", vec![Value::Text("Cargo.toml".into())], &caps, Span::default()).unwrap_err();
+        let err = call_stdlib(
+            "file_read",
+            vec![Value::Text("Cargo.toml".into())],
+            &caps,
+            Span::default(),
+        )
+        .unwrap_err();
         assert_eq!(err.kind, "PermissionError");
-        let err2 = call_stdlib("env_get", vec![Value::Text("PATH".into())], &caps, Span::default()).unwrap_err();
+        let err2 = call_stdlib(
+            "env_get",
+            vec![Value::Text("PATH".into())],
+            &caps,
+            Span::default(),
+        )
+        .unwrap_err();
         assert_eq!(err2.kind, "PermissionError");
     }
 
@@ -1294,7 +1398,13 @@ mod tests {
         assert!(validate_http_url("http://192.168.1.1/").is_err());
 
         let caps = Capabilities::default();
-        let enc = call_stdlib("base64_encode", vec![Value::Text("REVOLANG".into())], &caps, Span::default()).unwrap();
+        let enc = call_stdlib(
+            "base64_encode",
+            vec![Value::Text("REVOLANG".into())],
+            &caps,
+            Span::default(),
+        )
+        .unwrap();
         assert_eq!(enc.to_string(), "UkVWT0xBTkc=");
         let dec = call_stdlib("base64_decode", vec![enc], &caps, Span::default()).unwrap();
         assert_eq!(dec.to_string(), "REVOLANG");
@@ -1316,8 +1426,14 @@ mod tests {
         let zipped = call_stdlib(
             "zip",
             vec![
-                Value::List(Rc::new(RefCell::new(vec![Value::Text("a".into()), Value::Text("b".into())]))),
-                Value::List(Rc::new(RefCell::new(vec![Value::Integer(1), Value::Integer(2)]))),
+                Value::List(Rc::new(RefCell::new(vec![
+                    Value::Text("a".into()),
+                    Value::Text("b".into()),
+                ]))),
+                Value::List(Rc::new(RefCell::new(vec![
+                    Value::Integer(1),
+                    Value::Integer(2),
+                ]))),
             ],
             &caps,
             Span::default(),
@@ -1325,7 +1441,13 @@ mod tests {
         .unwrap();
         assert_eq!(zipped.to_string(), "[[\"a\", 1], [\"b\", 2]]");
 
-        let hash = call_stdlib("sha256", vec![Value::Text("revo".into())], &caps, Span::default()).unwrap();
+        let hash = call_stdlib(
+            "sha256",
+            vec![Value::Text("revo".into())],
+            &caps,
+            Span::default(),
+        )
+        .unwrap();
         assert_eq!(hash.to_string().len(), 64);
     }
 
@@ -1337,14 +1459,32 @@ mod tests {
             Value::Integer(20),
             Value::Integer(30),
         ])));
-        assert_eq!(call_stdlib("list_sum", vec![nums.clone()], &caps, Span::default()).unwrap().to_string(), "60");
-        assert_eq!(call_stdlib("list_avg", vec![nums], &caps, Span::default()).unwrap().to_string(), "20.0");
+        assert_eq!(
+            call_stdlib("list_sum", vec![nums.clone()], &caps, Span::default())
+                .unwrap()
+                .to_string(),
+            "60"
+        );
+        assert_eq!(
+            call_stdlib("list_avg", vec![nums], &caps, Span::default())
+                .unwrap()
+                .to_string(),
+            "20.0"
+        );
 
         let nested = Value::List(Rc::new(RefCell::new(vec![
-            Value::List(Rc::new(RefCell::new(vec![Value::Integer(1), Value::Integer(2)]))),
+            Value::List(Rc::new(RefCell::new(vec![
+                Value::Integer(1),
+                Value::Integer(2),
+            ]))),
             Value::Integer(3),
         ])));
-        assert_eq!(call_stdlib("flatten", vec![nested], &caps, Span::default()).unwrap().to_string(), "[1, 2, 3]");
+        assert_eq!(
+            call_stdlib("flatten", vec![nested], &caps, Span::default())
+                .unwrap()
+                .to_string(),
+            "[1, 2, 3]"
+        );
 
         let list = Value::List(Rc::new(RefCell::new(vec![
             Value::Integer(1),
@@ -1354,25 +1494,48 @@ mod tests {
             Value::Integer(5),
         ])));
         assert_eq!(
-            call_stdlib("chunk", vec![list, Value::Integer(2)], &caps, Span::default()).unwrap().to_string(),
+            call_stdlib(
+                "chunk",
+                vec![list, Value::Integer(2)],
+                &caps,
+                Span::default()
+            )
+            .unwrap()
+            .to_string(),
             "[[1, 2], [3, 4], [5]]"
         );
-        assert!(call_stdlib("task_sleep", vec![Value::Integer(1)], &caps, Span::default()).is_ok());
+        assert!(call_stdlib(
+            "task_sleep",
+            vec![Value::Integer(1)],
+            &caps,
+            Span::default()
+        )
+        .is_ok());
     }
 
     #[test]
     fn extended_file_ops_respect_capabilities_and_roundtrip() {
         let denied = Capabilities::default();
         assert_eq!(
-            call_stdlib("dir_list", vec![Value::Text(".".into())], &denied, Span::default())
-                .unwrap_err()
-                .kind,
+            call_stdlib(
+                "dir_list",
+                vec![Value::Text(".".into())],
+                &denied,
+                Span::default()
+            )
+            .unwrap_err()
+            .kind,
             "PermissionError"
         );
         assert_eq!(
-            call_stdlib("file_write_atomic", vec![Value::Text("a".into()), Value::Text("b".into())], &denied, Span::default())
-                .unwrap_err()
-                .kind,
+            call_stdlib(
+                "file_write_atomic",
+                vec![Value::Text("a".into()), Value::Text("b".into())],
+                &denied,
+                Span::default()
+            )
+            .unwrap_err()
+            .kind,
             "PermissionError"
         );
 
@@ -1383,18 +1546,44 @@ mod tests {
         };
         let path = std::env::temp_dir().join("revo_stdlib_atomic_test.txt");
         let pstr = path.to_string_lossy().into_owned();
-        call_stdlib("file_write_atomic", vec![Value::Text(pstr.clone()), Value::Text("hello".into())], &allowed, Span::default()).unwrap();
-        call_stdlib("file_append", vec![Value::Text(pstr.clone()), Value::Text(" world".into())], &allowed, Span::default()).unwrap();
-        let read = call_stdlib("file_read", vec![Value::Text(pstr.clone())], &allowed, Span::default()).unwrap();
+        call_stdlib(
+            "file_write_atomic",
+            vec![Value::Text(pstr.clone()), Value::Text("hello".into())],
+            &allowed,
+            Span::default(),
+        )
+        .unwrap();
+        call_stdlib(
+            "file_append",
+            vec![Value::Text(pstr.clone()), Value::Text(" world".into())],
+            &allowed,
+            Span::default(),
+        )
+        .unwrap();
+        let read = call_stdlib(
+            "file_read",
+            vec![Value::Text(pstr.clone())],
+            &allowed,
+            Span::default(),
+        )
+        .unwrap();
         assert_eq!(read.to_string(), "hello world");
         let listed = call_stdlib(
             "dir_list",
-            vec![Value::Text(std::env::temp_dir().to_string_lossy().into_owned())],
+            vec![Value::Text(
+                std::env::temp_dir().to_string_lossy().into_owned(),
+            )],
             &allowed,
             Span::default(),
         )
         .unwrap();
         assert!(listed.to_string().contains("revo_stdlib_atomic_test.txt"));
-        call_stdlib("file_delete", vec![Value::Text(pstr)], &allowed, Span::default()).unwrap();
+        call_stdlib(
+            "file_delete",
+            vec![Value::Text(pstr)],
+            &allowed,
+            Span::default(),
+        )
+        .unwrap();
     }
 }

@@ -3,55 +3,172 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (e.g. v0.1.0)"
+        required: true
+        type: string
 
 permissions:
   contents: write
 
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 jobs:
-  build-release:
+  build-artifacts:
+    name: Build (${{ matrix.label }})
     strategy:
+      fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
-            target: x86_64-unknown-linux-gnu
-            ext: ""
-            archive: "tar.gz"
           - os: windows-latest
             target: x86_64-pc-windows-msvc
+            label: Windows x64
             ext: ".exe"
             archive: "zip"
+            build_installer: true
+          - os: windows-latest
+            target: i686-pc-windows-msvc
+            label: Windows x86
+            ext: ".exe"
+            archive: "zip"
+            build_installer: false
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            label: Linux x86_64
+            ext: ""
+            archive: "tar.gz"
+            build_installer: false
+          - os: ubuntu-latest
+            target: aarch64-unknown-linux-gnu
+            label: Linux ARM64
+            ext: ""
+            archive: "tar.gz"
+            build_installer: false
+            cross: true
           - os: macos-latest
             target: aarch64-apple-darwin
+            label: macOS ARM64
             ext: ""
             archive: "tar.gz"
+            build_installer: false
           - os: macos-13
             target: x86_64-apple-darwin
+            label: macOS Intel x64
             ext: ""
             archive: "tar.gz"
+            build_installer: false
+
     runs-on: ${{ matrix.os }}
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
-      - name: Build release binaries
+
+      - name: Install Linux ARM64 cross-linker
+        if: matrix.cross == true
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu
+
+      - name: Build release binaries (revo & revo-lsp)
+        env:
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
         run: cargo build --release --locked -p revo-cli -p revo-lsp --target ${{ matrix.target }}
+
+      - name: Build Windows Setup Installer (revo-idle.exe + Inno Setup)
+        if: matrix.build_installer == true
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          New-Item -ItemType Directory -Force -Path "target\release" | Out-Null
+          Copy-Item "target\${{ matrix.target }}\release\revo.exe" "target\release\revo.exe" -Force
+          Copy-Item "target\${{ matrix.target }}\release\revo-lsp.exe" "target\release\revo-lsp.exe" -Force
+          powershell -ExecutionPolicy Bypass -File scripts\build-installer.ps1
+          $exe = Get-ChildItem "dist\REVOLANG-Setup-*.exe" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          if ($exe) {
+            Copy-Item $exe.FullName "release-out\" -ErrorAction SilentlyContinue
+          }
+
       - name: Package & checksum (Unix)
         if: runner.os != 'Windows'
         run: |
+          mkdir -p release-out
           cd target/${{ matrix.target }}/release
-          tar -czf revolang-${{ matrix.target }}.tar.gz revo${{ matrix.ext }} revo-lsp${{ matrix.ext }}
-          sha256sum revo${{ matrix.ext }} revo-lsp${{ matrix.ext }} revolang-${{ matrix.target }}.tar.gz > SHA256SUMS.txt
+          tar -czf ../../../release-out/revolang-${{ matrix.target }}.tar.gz revo${{ matrix.ext }} revo-lsp${{ matrix.ext }}
+          cd ../../../release-out
+          sha256sum revolang-${{ matrix.target }}.tar.gz > SHA256SUMS-${{ matrix.target }}.txt
+
       - name: Package & checksum (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          Set-Location "target\${{ matrix.target }}\release"
-          Compress-Archive -Path revo.exe, revo-lsp.exe -DestinationPath "revolang-${{ matrix.target }}.zip" -Force
-          Get-FileHash revo.exe, revo-lsp.exe, "revolang-${{ matrix.target }}.zip" -Algorithm SHA256 | Format-List | Out-File SHA256SUMS.txt
+          New-Item -ItemType Directory -Force -Path "release-out" | Out-Null
+          $zipPath = "release-out\revolang-${{ matrix.target }}.zip"
+          Compress-Archive -Path "target\${{ matrix.target }}\release\revo.exe", "target\${{ matrix.target }}\release\revo-lsp.exe" -DestinationPath $zipPath -Force
+          if ("${{ matrix.build_installer }}" -eq "true" -and (Test-Path "dist")) {
+            Copy-Item "dist\REVOLANG-Setup-*.exe" "release-out\" -Force
+          }
+          $files = Get-ChildItem "release-out" -File | Where-Object { $_.Name -notlike "SHA256SUMS*" }
+          $lines = foreach ($f in $files) {
+            $h = (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower()
+            "$h  $($f.Name)"
+          }
+          $lines | Out-File -Encoding ascii "release-out\SHA256SUMS-${{ matrix.target }}.txt"
+
       - uses: actions/upload-artifact@v4
         with:
-          name: revolang-${{ matrix.target }}
-          path: |
-            target/${{ matrix.target }}/release/revolang-${{ matrix.target }}.${{ matrix.archive }}
-            target/${{ matrix.target }}/release/SHA256SUMS.txt
+          name: release-${{ matrix.target }}
+          path: release-out/*
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: build-artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: all-artifacts
+          merge-multiple: true
+
+      - name: Combine SHA-256 checksums
+        run: |
+          cat all-artifacts/SHA256SUMS-*.txt | sort -k2 > all-artifacts/SHA256SUMS.txt
+          rm -f all-artifacts/SHA256SUMS-*.txt
+          ls -lh all-artifacts/
+
+      - name: Determine release tag
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tag=${{ github.event.inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create & publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "REVOLANG ${{ steps.meta.outputs.tag }}"
+          generate_release_notes: true
+          draft: false
+          prerelease: ${{ contains(steps.meta.outputs.tag, '-alpha') || contains(steps.meta.outputs.tag, '-beta') || contains(steps.meta.outputs.tag, '-rc') || startsWith(steps.meta.outputs.tag, 'v0.') }}
+          files: all-artifacts/*
+          body: |
+            ## REVOLANG ${{ steps.meta.outputs.tag }}
+            **Code in English. Think in Logic.**
+
+            - Verify downloads using `SHA256SUMS.txt`.
+            - **Windows x64:** Run `REVOLANG-Setup-*.exe` (includes `revo`, `revo-lsp`, **REVOLANG IDLE**, PATH, `.revo` file type & VS Code extension).
+            - **Linux / macOS:** Extract the archive for your architecture and move `revo` & `revo-lsp` onto your `PATH`.
+            - *Pre-v1.0 beta note:* Windows SmartScreen may show "More info -> Run anyway" until EV code signing is added.

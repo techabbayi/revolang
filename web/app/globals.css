@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+:root {
+  --background: #08080b;
+  --surface: #111116;
+  --surface-2: #17171f;
+  --border: #262632;
+  --gold: #d4af37;
+  --gold-bright: #f2d472;
+  --foreground: #f3f3f7;
+  --muted: #a0a0b2;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: radial-gradient(circle at 18% 0%, rgba(212, 175, 55, 0.11), transparent 42%), var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+}
+
+code, pre {
+  font-family: var(--font-geist-mono), "Cascadia Code", Consolas, monospace;
+}

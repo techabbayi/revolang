@@ -30,7 +30,10 @@ pub struct VmExecutionSummary {
 }
 
 /// Execute a compiled `BytecodeModule` with live stdout/stdin.
-pub fn execute(module: &BytecodeModule, config: VmConfig) -> Result<VmExecutionSummary, RuntimeError> {
+pub fn execute(
+    module: &BytecodeModule,
+    config: VmConfig,
+) -> Result<VmExecutionSummary, RuntimeError> {
     validate_module(module).map_err(|e| {
         RuntimeError::new("BytecodeValidationError", e.to_string(), Span::default())
     })?;
@@ -250,10 +253,9 @@ impl<'a> Vm<'a> {
             let _ = io::stdout().flush();
         }
         let mut line = String::new();
-        io::stdin()
-            .lock()
-            .read_line(&mut line)
-            .map_err(|e| RuntimeError::new("IoError", format!("failed reading stdin: {e}"), span))?;
+        io::stdin().lock().read_line(&mut line).map_err(|e| {
+            RuntimeError::new("IoError", format!("failed reading stdin: {e}"), span)
+        })?;
         Ok(line.trim_end_matches(&['\r', '\n'][..]).to_string())
     }
 
@@ -325,20 +327,17 @@ impl<'a> Vm<'a> {
                 let _ = self.pop(span)?;
             }
             OpCode::Dup => {
-                let top = self
-                    .stack
-                    .last()
-                    .cloned()
-                    .ok_or_else(|| RuntimeError::new("VmStackError", "stack underflow on dup", span))?;
+                let top = self.stack.last().cloned().ok_or_else(|| {
+                    RuntimeError::new("VmStackError", "stack underflow on dup", span)
+                })?;
                 self.stack.push(top);
             }
             OpCode::Neg => {
                 let v = self.pop_val(span)?;
                 let out = match v {
-                    Value::Integer(n) => n
-                        .checked_neg()
-                        .map(Value::Integer)
-                        .ok_or_else(|| RuntimeError::new("OverflowError", "integer negation overflowed", span))?,
+                    Value::Integer(n) => n.checked_neg().map(Value::Integer).ok_or_else(|| {
+                        RuntimeError::new("OverflowError", "integer negation overflowed", span)
+                    })?,
                     Value::Number(n) => Value::Number(-n),
                     other => {
                         return Err(RuntimeError::new(
@@ -364,10 +363,11 @@ impl<'a> Vm<'a> {
                 }
             }
             OpCode::Add => self.bin_op(span, |a, b| match (a, b) {
-                (Value::Integer(x), Value::Integer(y)) => x
-                    .checked_add(y)
-                    .map(Value::Integer)
-                    .ok_or_else(|| RuntimeError::new("OverflowError", "integer addition overflowed", span)),
+                (Value::Integer(x), Value::Integer(y)) => {
+                    x.checked_add(y).map(Value::Integer).ok_or_else(|| {
+                        RuntimeError::new("OverflowError", "integer addition overflowed", span)
+                    })
+                }
                 (Value::Number(x), Value::Number(y)) => Ok(Value::Number(x + y)),
                 (Value::Text(x), Value::Text(y)) => Ok(Value::Text(format!("{x}{y}"))),
                 (x, y) => Err(RuntimeError::new(
@@ -377,40 +377,59 @@ impl<'a> Vm<'a> {
                 )),
             })?,
             OpCode::Sub => self.bin_op(span, |a, b| match (a, b) {
-                (Value::Integer(x), Value::Integer(y)) => x
-                    .checked_sub(y)
-                    .map(Value::Integer)
-                    .ok_or_else(|| RuntimeError::new("OverflowError", "integer subtraction overflowed", span)),
+                (Value::Integer(x), Value::Integer(y)) => {
+                    x.checked_sub(y).map(Value::Integer).ok_or_else(|| {
+                        RuntimeError::new("OverflowError", "integer subtraction overflowed", span)
+                    })
+                }
                 (Value::Number(x), Value::Number(y)) => Ok(Value::Number(x - y)),
                 (x, y) => Err(RuntimeError::new(
                     "TypeError",
-                    format!("cannot subtract `{}` and `{}`", x.type_name(), y.type_name()),
+                    format!(
+                        "cannot subtract `{}` and `{}`",
+                        x.type_name(),
+                        y.type_name()
+                    ),
                     span,
                 )),
             })?,
             OpCode::Mul => self.bin_op(span, |a, b| match (a, b) {
-                (Value::Integer(x), Value::Integer(y)) => x
-                    .checked_mul(y)
-                    .map(Value::Integer)
-                    .ok_or_else(|| RuntimeError::new("OverflowError", "integer multiplication overflowed", span)),
+                (Value::Integer(x), Value::Integer(y)) => {
+                    x.checked_mul(y).map(Value::Integer).ok_or_else(|| {
+                        RuntimeError::new(
+                            "OverflowError",
+                            "integer multiplication overflowed",
+                            span,
+                        )
+                    })
+                }
                 (Value::Number(x), Value::Number(y)) => Ok(Value::Number(x * y)),
                 (x, y) => Err(RuntimeError::new(
                     "TypeError",
-                    format!("cannot multiply `{}` and `{}`", x.type_name(), y.type_name()),
+                    format!(
+                        "cannot multiply `{}` and `{}`",
+                        x.type_name(),
+                        y.type_name()
+                    ),
                     span,
                 )),
             })?,
             OpCode::Div => self.bin_op(span, |a, b| match (a, b) {
-                (Value::Integer(_), Value::Integer(0)) => {
-                    Err(RuntimeError::new("DivisionByZeroError", "division by zero", span))
+                (Value::Integer(_), Value::Integer(0)) => Err(RuntimeError::new(
+                    "DivisionByZeroError",
+                    "division by zero",
+                    span,
+                )),
+                (Value::Integer(x), Value::Integer(y)) => {
+                    x.checked_div(y).map(Value::Integer).ok_or_else(|| {
+                        RuntimeError::new("OverflowError", "integer division overflowed", span)
+                    })
                 }
-                (Value::Integer(x), Value::Integer(y)) => x
-                    .checked_div(y)
-                    .map(Value::Integer)
-                    .ok_or_else(|| RuntimeError::new("OverflowError", "integer division overflowed", span)),
-                (Value::Number(_), Value::Number(0.0)) => {
-                    Err(RuntimeError::new("DivisionByZeroError", "division by zero", span))
-                }
+                (Value::Number(_), Value::Number(0.0)) => Err(RuntimeError::new(
+                    "DivisionByZeroError",
+                    "division by zero",
+                    span,
+                )),
                 (Value::Number(x), Value::Number(y)) => Ok(Value::Number(x / y)),
                 (x, y) => Err(RuntimeError::new(
                     "TypeError",
@@ -419,20 +438,29 @@ impl<'a> Vm<'a> {
                 )),
             })?,
             OpCode::Rem => self.bin_op(span, |a, b| match (a, b) {
-                (Value::Integer(_), Value::Integer(0)) => {
-                    Err(RuntimeError::new("DivisionByZeroError", "remainder by zero", span))
+                (Value::Integer(_), Value::Integer(0)) => Err(RuntimeError::new(
+                    "DivisionByZeroError",
+                    "remainder by zero",
+                    span,
+                )),
+                (Value::Integer(x), Value::Integer(y)) => {
+                    x.checked_rem(y).map(Value::Integer).ok_or_else(|| {
+                        RuntimeError::new("OverflowError", "integer remainder overflowed", span)
+                    })
                 }
-                (Value::Integer(x), Value::Integer(y)) => x
-                    .checked_rem(y)
-                    .map(Value::Integer)
-                    .ok_or_else(|| RuntimeError::new("OverflowError", "integer remainder overflowed", span)),
-                (Value::Number(_), Value::Number(0.0)) => {
-                    Err(RuntimeError::new("DivisionByZeroError", "remainder by zero", span))
-                }
+                (Value::Number(_), Value::Number(0.0)) => Err(RuntimeError::new(
+                    "DivisionByZeroError",
+                    "remainder by zero",
+                    span,
+                )),
                 (Value::Number(x), Value::Number(y)) => Ok(Value::Number(x % y)),
                 (x, y) => Err(RuntimeError::new(
                     "TypeError",
-                    format!("cannot compute remainder of `{}` and `{}`", x.type_name(), y.type_name()),
+                    format!(
+                        "cannot compute remainder of `{}` and `{}`",
+                        x.type_name(),
+                        y.type_name()
+                    ),
                     span,
                 )),
             })?,
@@ -490,9 +518,12 @@ impl<'a> Vm<'a> {
             OpCode::BuildList(n) => {
                 let start = self.stack.len().saturating_sub(n);
                 let items: Vec<Value> = self.stack.drain(start..).map(|v| v.as_runtime()).collect();
-                self.guard
-                    .charge_heap(items.len().saturating_mul(std::mem::size_of::<Value>()), span)?;
-                self.stack.push(VmVal::Runtime(Value::List(Rc::new(RefCell::new(items)))));
+                self.guard.charge_heap(
+                    items.len().saturating_mul(std::mem::size_of::<Value>()),
+                    span,
+                )?;
+                self.stack
+                    .push(VmVal::Runtime(Value::List(Rc::new(RefCell::new(items)))));
             }
             OpCode::BuildMap(n) => {
                 let mut pairs = Vec::with_capacity(n);
@@ -507,7 +538,8 @@ impl<'a> Vm<'a> {
                     map.insert(k, v);
                 }
                 self.guard.charge_heap(map.len().saturating_mul(64), span)?;
-                self.stack.push(VmVal::Runtime(Value::Map(Rc::new(RefCell::new(map)))));
+                self.stack
+                    .push(VmVal::Runtime(Value::Map(Rc::new(RefCell::new(map)))));
             }
             OpCode::GetIndex => {
                 let idx = self.pop_val(span)?;
@@ -532,10 +564,18 @@ impl<'a> Vm<'a> {
                         .unwrap_or(Value::Null),
                     (Value::Text(s), Value::Integer(i)) => {
                         if i < 0 {
-                            return Err(RuntimeError::new("IndexError", "negative text index", span));
+                            return Err(RuntimeError::new(
+                                "IndexError",
+                                "negative text index",
+                                span,
+                            ));
                         }
                         s.chars().nth(i as usize).map(Value::Char).ok_or_else(|| {
-                            RuntimeError::new("IndexError", format!("index {i} out of bounds"), span)
+                            RuntimeError::new(
+                                "IndexError",
+                                format!("index {i} out of bounds"),
+                                span,
+                            )
                         })?
                     }
                     (other, _) => {
@@ -557,7 +597,11 @@ impl<'a> Vm<'a> {
                         let mut items = list.borrow_mut();
                         let len = items.len() as i64;
                         if i < 0 || i >= len {
-                            return Err(RuntimeError::new("IndexError", "index out of bounds", span));
+                            return Err(RuntimeError::new(
+                                "IndexError",
+                                "index out of bounds",
+                                span,
+                            ));
                         }
                         items[i as usize] = val;
                     }
@@ -594,11 +638,7 @@ impl<'a> Vm<'a> {
                             v
                         } else if let Some(method_idx) = self.lookup_method(&class_name, &field) {
                             let bound_env = self.frames[0].env.child();
-                            bound_env.define(
-                                "this",
-                                Value::Object { class_name, fields },
-                                false,
-                            );
+                            bound_env.define("this", Value::Object { class_name, fields }, false);
                             self.stack.push(VmVal::VmFunc {
                                 func_idx: method_idx,
                                 env: bound_env,
@@ -698,10 +738,9 @@ impl<'a> Vm<'a> {
             }
             OpCode::Return => {
                 let ret = self.pop(span)?;
-                let finished = self
-                    .frames
-                    .pop()
-                    .ok_or_else(|| RuntimeError::new("ControlFlowError", "return with empty call stack", span))?;
+                let finished = self.frames.pop().ok_or_else(|| {
+                    RuntimeError::new("ControlFlowError", "return with empty call stack", span)
+                })?;
                 self.guard.leave_call();
                 self.stack.truncate(finished.base_stack);
                 if !self.frames.is_empty() {

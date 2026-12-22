@@ -204,7 +204,10 @@ fn link_object(obj_path: &Path, exe_path: &Path) -> Result<(), CompileError> {
 fn find_linker() -> String {
     if cfg!(windows) {
         if let Ok(local) = std::env::var("LOCALAPPDATA") {
-            let pkg_root = PathBuf::from(local).join("Microsoft").join("WinGet").join("Packages");
+            let pkg_root = PathBuf::from(local)
+                .join("Microsoft")
+                .join("WinGet")
+                .join("Packages");
             if let Ok(entries) = std::fs::read_dir(pkg_root) {
                 for entry in entries.flatten() {
                     let name = entry.file_name();
@@ -216,13 +219,11 @@ fn find_linker() -> String {
                     }
                 }
             }
-            let links = PathBuf::from(
-                std::env::var("LOCALAPPDATA").unwrap_or_default(),
-            )
-            .join("Microsoft")
-            .join("WinGet")
-            .join("Links")
-            .join("gcc.exe");
+            let links = PathBuf::from(std::env::var("LOCALAPPDATA").unwrap_or_default())
+                .join("Microsoft")
+                .join("WinGet")
+                .join("Links")
+                .join("gcc.exe");
             if links.exists() {
                 return links.display().to_string();
             }
@@ -261,7 +262,9 @@ impl CodegenBackend for CraneliftBackend {
         let mut printf_sig = obj_module.make_signature();
         printf_sig.params.push(AbiParam::new(ptr_ty));
         printf_sig.params.push(AbiParam::new(I64));
-        printf_sig.returns.push(AbiParam::new(cranelift_codegen::ir::types::I32));
+        printf_sig
+            .returns
+            .push(AbiParam::new(cranelift_codegen::ir::types::I32));
         let printf_id = obj_module
             .declare_function("printf", Linkage::Import, &printf_sig)
             .map_err(|e| CompileError::Codegen(e.to_string()))?;
@@ -350,7 +353,9 @@ impl CodegenBackend for CraneliftBackend {
 
         let mut puts_sig = obj_module.make_signature();
         puts_sig.params.push(AbiParam::new(ptr_ty));
-        puts_sig.returns.push(AbiParam::new(cranelift_codegen::ir::types::I32));
+        puts_sig
+            .returns
+            .push(AbiParam::new(cranelift_codegen::ir::types::I32));
         let puts_id = obj_module
             .declare_function("puts", Linkage::Import, &puts_sig)
             .map_err(|e| CompileError::Codegen(e.to_string()))?;
@@ -374,7 +379,8 @@ impl CodegenBackend for CraneliftBackend {
                 sig.params.push(AbiParam::new(I64));
             }
             if f.name == "main" {
-                sig.returns.push(AbiParam::new(cranelift_codegen::ir::types::I32));
+                sig.returns
+                    .push(AbiParam::new(cranelift_codegen::ir::types::I32));
             } else {
                 sig.returns.push(AbiParam::new(I64));
             }
@@ -462,7 +468,10 @@ impl CodegenBackend for CraneliftBackend {
                 cg.emit_stmts(&f.body)?;
                 if !cg.terminated {
                     if cg.is_main {
-                        let zero = cg.builder.ins().iconst(cranelift_codegen::ir::types::I32, 0);
+                        let zero = cg
+                            .builder
+                            .ins()
+                            .iconst(cranelift_codegen::ir::types::I32, 0);
                         cg.builder.ins().return_(&[zero]);
                     } else {
                         let zero = cg.builder.ins().iconst(I64, 0);
@@ -587,10 +596,11 @@ impl FuncCodegen<'_, '_> {
                     }
                     IrType::F64 => {
                         let fv = self.emit_f64_expr(value)?;
-                        let bits = self
-                            .builder
-                            .ins()
-                            .bitcast(I64, cranelift_codegen::ir::MemFlags::new(), fv);
+                        let bits = self.builder.ins().bitcast(
+                            I64,
+                            cranelift_codegen::ir::MemFlags::new(),
+                            fv,
+                        );
                         let fn_ref = self
                             .obj_module
                             .declare_func_in_func(self.printf_f64_id, self.builder.func);
@@ -619,7 +629,9 @@ impl FuncCodegen<'_, '_> {
                 let then_blk = self.builder.create_block();
                 let else_blk = self.builder.create_block();
                 let merge_blk = self.builder.create_block();
-                self.builder.ins().brif(c_bool, then_blk, &[], else_blk, &[]);
+                self.builder
+                    .ins()
+                    .brif(c_bool, then_blk, &[], else_blk, &[]);
 
                 self.builder.switch_to_block(then_blk);
                 self.terminated = false;
@@ -651,7 +663,9 @@ impl FuncCodegen<'_, '_> {
                 self.terminated = false;
                 let c = self.emit_expr(cond)?;
                 let c_bool = self.builder.ins().icmp_imm(IntCC::NotEqual, c, 0);
-                self.builder.ins().brif(c_bool, body_blk, &[], exit_blk, &[]);
+                self.builder
+                    .ins()
+                    .brif(c_bool, body_blk, &[], exit_blk, &[]);
 
                 self.loop_stack.push(LoopBlocks {
                     continue_block: step_blk,
@@ -710,7 +724,9 @@ impl FuncCodegen<'_, '_> {
                         let flag = self.builder.inst_results(call)[0];
                         let is_err = self.builder.ins().icmp_imm(IntCC::NotEqual, flag, 0);
                         let cont_blk = self.builder.create_block();
-                        self.builder.ins().brif(is_err, catch_blk, &[], cont_blk, &[]);
+                        self.builder
+                            .ins()
+                            .brif(is_err, catch_blk, &[], cont_blk, &[]);
                         self.builder.switch_to_block(cont_blk);
                     }
                 }
@@ -745,9 +761,14 @@ impl FuncCodegen<'_, '_> {
                     let v = match val {
                         Some(e) => {
                             let iv = self.emit_expr(e)?;
-                            self.builder.ins().ireduce(cranelift_codegen::ir::types::I32, iv)
+                            self.builder
+                                .ins()
+                                .ireduce(cranelift_codegen::ir::types::I32, iv)
                         }
-                        None => self.builder.ins().iconst(cranelift_codegen::ir::types::I32, 0),
+                        None => self
+                            .builder
+                            .ins()
+                            .iconst(cranelift_codegen::ir::types::I32, 0),
                     };
                     self.builder.ins().return_(&[v]);
                 } else {
@@ -841,7 +862,10 @@ impl FuncCodegen<'_, '_> {
             IrExpr::ConstI64(n) => Ok(self.builder.ins().iconst(I64, *n)),
             IrExpr::ConstF64(f) => {
                 let fv = self.builder.ins().f64const(*f);
-                Ok(self.builder.ins().bitcast(I64, cranelift_codegen::ir::MemFlags::new(), fv))
+                Ok(self
+                    .builder
+                    .ins()
+                    .bitcast(I64, cranelift_codegen::ir::MemFlags::new(), fv))
             }
             IrExpr::ConstBool(b) => Ok(self.builder.ins().iconst(I64, i64::from(*b))),
             IrExpr::ConstText(idx) => {
@@ -851,11 +875,10 @@ impl FuncCodegen<'_, '_> {
                 Ok(self.builder.ins().global_value(self.ptr_ty, gv))
             }
             IrExpr::Var(name) => {
-                let var = self
-                    .vars
-                    .get(name)
-                    .copied()
-                    .ok_or_else(|| CompileError::Codegen(format!("undefined variable `{name}`")))?;
+                let var =
+                    self.vars.get(name).copied().ok_or_else(|| {
+                        CompileError::Codegen(format!("undefined variable `{name}`"))
+                    })?;
                 Ok(self.builder.use_var(var))
             }
             IrExpr::Neg(e) => {
@@ -909,7 +932,10 @@ impl FuncCodegen<'_, '_> {
                         self.builder.ins().uextend(I64, c)
                     }
                     IrBinOp::GtEq => {
-                        let c = self.builder.ins().icmp(IntCC::SignedGreaterThanOrEqual, l, r);
+                        let c = self
+                            .builder
+                            .ins()
+                            .icmp(IntCC::SignedGreaterThanOrEqual, l, r);
                         self.builder.ins().uextend(I64, c)
                     }
                     IrBinOp::And => self.builder.ins().band(l, r),
@@ -921,9 +947,7 @@ impl FuncCodegen<'_, '_> {
                 let fid = *self.func_ids.get(callee).ok_or_else(|| {
                     CompileError::Codegen(format!("undefined function `{callee}`"))
                 })?;
-                let fref = self
-                    .obj_module
-                    .declare_func_in_func(fid, self.builder.func);
+                let fref = self.obj_module.declare_func_in_func(fid, self.builder.func);
                 let mut vals = Vec::with_capacity(args.len());
                 for a in args {
                     vals.push(self.emit_expr(a)?);

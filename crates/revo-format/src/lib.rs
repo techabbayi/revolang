@@ -21,12 +21,14 @@ pub fn format_source(source: &str) -> String {
 
         let leading_closes = count_leading_closes(trimmed);
         let effective_indent = indent.saturating_sub(leading_closes);
-        out.push(format!("{}{}", indent_unit.repeat(effective_indent), trimmed));
+        out.push(format!(
+            "{}{}",
+            indent_unit.repeat(effective_indent),
+            trimmed
+        ));
 
         let (opens, closes) = count_braces_outside_strings_and_comments(trimmed);
-        indent = indent
-            .saturating_add(opens)
-            .saturating_sub(closes);
+        indent = indent.saturating_add(opens).saturating_sub(closes);
     }
 
     while out.last().is_some_and(String::is_empty) {
@@ -96,7 +98,8 @@ mod tests {
     #[test]
     fn formats_nested_blocks_deterministically() {
         let ugly = "if true {\nshow \"hi\"\n  if false {\n   show \"no\"\n}\n}\n\n\n";
-        let expected = "if true {\n    show \"hi\"\n    if false {\n        show \"no\"\n    }\n}\n";
+        let expected =
+            "if true {\n    show \"hi\"\n    if false {\n        show \"no\"\n    }\n}\n";
         let once = format_source(ugly);
         assert_eq!(once, expected);
         assert_eq!(format_source(&once), once); // idempotent

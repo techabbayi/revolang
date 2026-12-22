@@ -24,7 +24,9 @@ pub fn lint_program(program: &Program) -> Vec<RevoDiagnostic> {
                     format!("unused variable or constant `{name}`"),
                     *span,
                 )
-                .with_help(format!("Prefix with `_` (i.e. `_{name}`) if intentionally unused.")),
+                .with_help(format!(
+                    "Prefix with `_` (i.e. `_{name}`) if intentionally unused."
+                )),
             );
         }
     }
@@ -126,9 +128,7 @@ impl Linter {
                     self.visit_expr(count);
                     self.check_block(body);
                 }
-                Stmt::RepeatEach {
-                    iterable, body, ..
-                } => {
+                Stmt::RepeatEach { iterable, body, .. } => {
                     self.visit_expr(iterable);
                     self.check_block(body);
                 }

@@ -109,7 +109,11 @@ impl RevoDiagnostic {
         let label_text = self.label.clone().unwrap_or_else(|| self.message.clone());
         let start = self.span.start.min(source.text.len());
         let len = self.span.end.min(source.text.len()).saturating_sub(start);
-        let span = LabeledSpan::new(Some(label_text), start, len.max(usize::from(!source.text.is_empty())));
+        let span = LabeledSpan::new(
+            Some(label_text),
+            start,
+            len.max(usize::from(!source.text.is_empty())),
+        );
         let rendered = RenderedDiagnostic {
             code: self.code.clone(),
             severity,
@@ -150,7 +154,9 @@ impl Diagnostic for RenderedDiagnostic {
     }
 
     fn help<'a>(&'a self) -> Option<Box<dyn fmt::Display + 'a>> {
-        self.help.as_ref().map(|h| Box::new(h) as Box<dyn fmt::Display + 'a>)
+        self.help
+            .as_ref()
+            .map(|h| Box::new(h) as Box<dyn fmt::Display + 'a>)
     }
 
     fn labels(&self) -> Option<Box<dyn Iterator<Item = LabeledSpan> + '_>> {

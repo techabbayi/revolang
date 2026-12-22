@@ -130,7 +130,12 @@ fn emit_function(out: &mut String, func: &IrFunction, module: &IrModule) {
         .map(|(i, _)| format!("i64 %arg_{i}"))
         .collect();
 
-    let _ = writeln!(out, "define {ret_ty} @{}({}) {{", func.name, params.join(", "));
+    let _ = writeln!(
+        out,
+        "define {ret_ty} @{}({}) {{",
+        func.name,
+        params.join(", ")
+    );
     let _ = writeln!(out, "entry:");
 
     let mut locals = BTreeSet::new();
@@ -261,7 +266,10 @@ impl LlvmGen<'_> {
                         self.out,
                         "  {fmt} = getelementptr inbounds [6 x i8], ptr @.revo_fmt_int, i64 0, i64 0"
                     );
-                    let _ = writeln!(self.out, "  call i32 (ptr, ...) @printf(ptr {fmt}, i64 {v})");
+                    let _ = writeln!(
+                        self.out,
+                        "  call i32 (ptr, ...) @printf(ptr {fmt}, i64 {v})"
+                    );
                 }
             },
             IrStmt::If {
@@ -275,10 +283,7 @@ impl LlvmGen<'_> {
                 let else_l = self.lbl("else");
                 let end_l = self.lbl("endif");
                 let _ = writeln!(self.out, "  {cb} = icmp ne i64 {cv}, 0");
-                let _ = writeln!(
-                    self.out,
-                    "  br i1 {cb}, label %{then_l}, label %{else_l}"
-                );
+                let _ = writeln!(self.out, "  br i1 {cb}, label %{then_l}, label %{else_l}");
 
                 let _ = writeln!(self.out, "{then_l}:");
                 self.terminated = false;
@@ -338,7 +343,10 @@ impl LlvmGen<'_> {
                 self.terminated = false;
             }
             IrStmt::Return(val) => {
-                let v = val.as_ref().map(|e| self.emit_expr(e)).unwrap_or_else(|| "0".into());
+                let v = val
+                    .as_ref()
+                    .map(|e| self.emit_expr(e))
+                    .unwrap_or_else(|| "0".into());
                 if self.is_main {
                     let t = self.tmp();
                     let _ = writeln!(self.out, "  {t} = trunc i64 {v} to i32");

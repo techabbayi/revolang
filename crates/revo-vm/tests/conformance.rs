@@ -14,13 +14,10 @@ fn assert_parity(src: &str) {
     let sem = revo_semantic::analyze(&parsed.program);
     assert!(sem.is_ok(), "semantic errors: {:?}", sem.diagnostics);
 
-    let interp_out = revo_interpreter::execute_captured(
-        &parsed.program,
-        InterpreterConfig::default(),
-        vec![],
-    )
-    .expect("interpreter failed")
-    .stdout;
+    let interp_out =
+        revo_interpreter::execute_captured(&parsed.program, InterpreterConfig::default(), vec![])
+            .expect("interpreter failed")
+            .stdout;
 
     let bc = compile_program(&parsed.program);
     validate_module(&bc).expect("bytecode validation failed");

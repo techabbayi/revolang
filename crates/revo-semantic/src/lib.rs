@@ -158,7 +158,10 @@ impl Checker {
     }
 
     fn define_symbol(&mut self, sym: Symbol) {
-        let scope = self.scopes.last_mut().expect("at least global scope exists");
+        let scope = self
+            .scopes
+            .last_mut()
+            .expect("at least global scope exists");
         if scope.contains_key(&sym.name) {
             self.error(
                 "E2001",
@@ -251,7 +254,9 @@ impl Checker {
 
     fn check_stmt(&mut self, stmt: &Stmt, is_top_level: bool) {
         match stmt {
-            Stmt::VarDecl { name, ty, value, .. } => {
+            Stmt::VarDecl {
+                name, ty, value, ..
+            } => {
                 let inferred = self.check_expr(value);
                 let final_ty = if let Some(ann) = ty {
                     let expected = self.resolve_type(ann);
@@ -276,7 +281,9 @@ impl Checker {
                     span: name.span,
                 });
             }
-            Stmt::ConstDecl { name, ty, value, .. } => {
+            Stmt::ConstDecl {
+                name, ty, value, ..
+            } => {
                 let inferred = self.check_expr(value);
                 let final_ty = if let Some(ann) = ty {
                     let expected = self.resolve_type(ann);
@@ -549,11 +556,10 @@ impl Checker {
                 let mut param_types = Vec::with_capacity(params.len());
                 let mut param_symbols = Vec::with_capacity(params.len());
                 for p in params {
-                    let pty = p
-                        .ty
-                        .as_ref()
-                        .map(|t| self.resolve_type(t))
-                        .unwrap_or(Type::Any);
+                    let pty =
+                        p.ty.as_ref()
+                            .map(|t| self.resolve_type(t))
+                            .unwrap_or(Type::Any);
                     if let Some(def) = &p.default {
                         let dty = self.check_expr(def);
                         if !dty.is_assignable_to(&pty) {
@@ -639,7 +645,9 @@ impl Checker {
                         if !actual.is_assignable_to(&expected) {
                             self.error(
                                 "E2003",
-                                format!("return type mismatch: expected `{expected}`, found `{actual}`"),
+                                format!(
+                                    "return type mismatch: expected `{expected}`, found `{actual}`"
+                                ),
                                 expr.span,
                             );
                         }
@@ -696,11 +704,10 @@ impl Checker {
                 if let Some(ctor) = constructor {
                     self.push_scope();
                     for p in &ctor.params {
-                        let pty = p
-                            .ty
-                            .as_ref()
-                            .map(|t| self.resolve_type(t))
-                            .unwrap_or(Type::Any);
+                        let pty =
+                            p.ty.as_ref()
+                                .map(|t| self.resolve_type(t))
+                                .unwrap_or(Type::Any);
                         self.define_symbol(Symbol {
                             name: p.name.name.clone(),
                             ty: pty,
@@ -718,11 +725,10 @@ impl Checker {
                 for m in methods {
                     self.push_scope();
                     for p in &m.params {
-                        let pty = p
-                            .ty
-                            .as_ref()
-                            .map(|t| self.resolve_type(t))
-                            .unwrap_or(Type::Any);
+                        let pty =
+                            p.ty.as_ref()
+                                .map(|t| self.resolve_type(t))
+                                .unwrap_or(Type::Any);
                         self.define_symbol(Symbol {
                             name: p.name.name.clone(),
                             ty: pty,
@@ -861,9 +867,7 @@ impl Checker {
                         } else {
                             self.error(
                                 "E2015",
-                                format!(
-                                    "cannot apply arithmetic operator to `{lt}` and `{rt}`"
-                                ),
+                                format!("cannot apply arithmetic operator to `{lt}` and `{rt}`"),
                                 expr.span,
                             );
                             Type::Unknown
@@ -890,7 +894,9 @@ impl Checker {
                         } else {
                             self.error(
                                 "E2017",
-                                format!("logical operator requires `Boolean`, found `{lt}` and `{rt}`"),
+                                format!(
+                                    "logical operator requires `Boolean`, found `{lt}` and `{rt}`"
+                                ),
                                 expr.span,
                             );
                             Type::Unknown

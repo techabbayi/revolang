@@ -61,7 +61,7 @@ Code produced by any AI adapter (`revo-ai`) MUST pass:
 
 Do **not** open public GitHub issues for security vulnerabilities.
 
-- **Private disclosure:** Use GitHub Security Advisories (`Security -> Report a vulnerability`) or contact the maintainer (`techabbayi`, https://github.com/techabbayi) privately with a minimal reproduction `.revo` snippet, REVOLANG version (`revo version`), and OS/architecture.
+- **Private disclosure:** Use GitHub Security Advisories (`Security -> Report a vulnerability`) or contact the maintainer (`techabbayi`, https://github.com/techabbayi) at **Sr Digital Telugu — Telugu Developer Community** (on behalf of **AI Lab School India**, https://github.com/AI-LAB-SCHOOL-INDIA) privately with a minimal reproduction `.revo` snippet, REVOLANG version (`revo version`), and OS/architecture.
 - **Supported versions:** Security fixes target the latest minor release (`0.x` during pre-1.0 development, and `1.x` after v1.0).
 - **Response SLA:**
   - **Acknowledgement:** within 48 hours

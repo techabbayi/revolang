@@ -231,11 +231,16 @@ fn main() -> ExitCode {
             Commands::Format { file, check, write } => cmd_format(file, check, write),
             Commands::Lint { file } => cmd_lint(file),
             Commands::New { name } => cmd_new(name),
-            Commands::Test { path, engine } => cmd_test(path.unwrap_or_else(|| PathBuf::from(".")), engine),
+            Commands::Test { path, engine } => {
+                cmd_test(path.unwrap_or_else(|| PathBuf::from(".")), engine)
+            }
             Commands::Clean => cmd_clean(),
             Commands::VerifyLock { file } => cmd_verify_lock(file),
             Commands::McpTools => {
-                println!("{}", serde_json::to_string_pretty(&revo_ai::mcp_tools()).unwrap_or_default());
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&revo_ai::mcp_tools()).unwrap_or_default()
+                );
                 ExitCode::SUCCESS
             }
             Commands::Version => {
@@ -243,7 +248,10 @@ fn main() -> ExitCode {
                 ExitCode::SUCCESS
             }
             Commands::Doctor => {
-                println!("REVOLANG v{} — Environment Doctor", env!("CARGO_PKG_VERSION"));
+                println!(
+                    "REVOLANG v{} — Environment Doctor",
+                    env!("CARGO_PKG_VERSION")
+                );
                 println!("  OS:           {}", std::env::consts::OS);
                 println!("  Arch:         {}", std::env::consts::ARCH);
                 println!("  Frontend:     lexer + parser + semantic checker (READY)");
@@ -956,7 +964,8 @@ fn cmd_verify_lock(file: PathBuf) -> ExitCode {
                     return ExitCode::FAILURE;
                 }
             };
-            if let Err(e) = revo_package_manager::verify_package_integrity(name, &bytes, &pkg.sha256)
+            if let Err(e) =
+                revo_package_manager::verify_package_integrity(name, &bytes, &pkg.sha256)
             {
                 eprintln!("FAIL  {e}");
                 return ExitCode::FAILURE;
@@ -964,9 +973,15 @@ fn cmd_verify_lock(file: PathBuf) -> ExitCode {
             println!("OK    {name}@{} ({})", pkg.version, &pkg.sha256[..12]);
             verified += 1;
         } else {
-            println!("SKIP  {name}@{} (remote source `{}`)", pkg.version, pkg.source);
+            println!(
+                "SKIP  {name}@{} (remote source `{}`)",
+                pkg.version, pkg.source
+            );
         }
     }
-    println!("Verified {verified} local package(s) in {}.", file.display());
+    println!(
+        "Verified {verified} local package(s) in {}.",
+        file.display()
+    );
     ExitCode::SUCCESS
 }

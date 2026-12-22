@@ -8,13 +8,75 @@ use std::collections::HashMap;
 use std::io::{self, BufRead, Write};
 
 const KEYWORDS: &[&str] = &[
-    "remember", "define", "as", "update", "to", "by", "adding", "subtracting", "multiplying",
-    "dividing", "show", "ask", "with", "if", "otherwise", "match", "case", "repeat", "times",
-    "for", "each", "in", "from", "step", "while", "break", "continue", "return", "create",
-    "function", "called", "using", "returns", "try", "catch", "finally", "throw", "import",
-    "export", "class", "extends", "implements", "interface", "new", "this", "super", "constructor",
-    "async", "await", "plus", "minus", "multiplied", "divided", "remainder", "of", "is", "equal",
-    "greater", "less", "than", "at", "least", "most", "and", "or", "not", "true", "false", "null",
+    "remember",
+    "define",
+    "as",
+    "update",
+    "to",
+    "by",
+    "adding",
+    "subtracting",
+    "multiplying",
+    "dividing",
+    "show",
+    "ask",
+    "with",
+    "if",
+    "otherwise",
+    "match",
+    "case",
+    "repeat",
+    "times",
+    "for",
+    "each",
+    "in",
+    "from",
+    "step",
+    "while",
+    "break",
+    "continue",
+    "return",
+    "create",
+    "function",
+    "called",
+    "using",
+    "returns",
+    "try",
+    "catch",
+    "finally",
+    "throw",
+    "import",
+    "export",
+    "class",
+    "extends",
+    "implements",
+    "interface",
+    "new",
+    "this",
+    "super",
+    "constructor",
+    "async",
+    "await",
+    "plus",
+    "minus",
+    "multiplied",
+    "divided",
+    "remainder",
+    "of",
+    "is",
+    "equal",
+    "greater",
+    "less",
+    "than",
+    "at",
+    "least",
+    "most",
+    "and",
+    "or",
+    "not",
+    "true",
+    "false",
+    "null",
 ];
 
 fn main() {
@@ -73,8 +135,10 @@ fn main() {
             }
             "textDocument/didChange" => {
                 if let (Some(uri), Some(text)) = (
-                    msg.pointer("/params/textDocument/uri").and_then(Value::as_str),
-                    msg.pointer("/params/contentChanges/0/text").and_then(Value::as_str),
+                    msg.pointer("/params/textDocument/uri")
+                        .and_then(Value::as_str),
+                    msg.pointer("/params/contentChanges/0/text")
+                        .and_then(Value::as_str),
                 ) {
                     docs.insert(uri.to_string(), text.to_string());
                     publish_diagnostics(&mut writer, uri, text);
@@ -263,7 +327,9 @@ fn main() {
                         .get(uri)
                         .and_then(|text| word_at(text, line, character))
                         .map(|word| describe_word(&word))
-                        .unwrap_or_else(|| "**REVOLANG** — Code in English. Think in Logic.".to_string());
+                        .unwrap_or_else(|| {
+                            "**REVOLANG** — Code in English. Think in Logic.".to_string()
+                        });
                     let result = json!({
                         "contents": {
                             "kind": "markdown",
@@ -470,7 +536,8 @@ fn find_references(uri: &str, text: &str, line: usize, character: usize) -> Vec<
         let tbytes = target.as_bytes();
         let mut i = 0;
         while i + tbytes.len() <= bytes.len() {
-            let before_ok = i == 0 || !(bytes[i - 1].is_ascii_alphanumeric() || bytes[i - 1] == b'_');
+            let before_ok =
+                i == 0 || !(bytes[i - 1].is_ascii_alphanumeric() || bytes[i - 1] == b'_');
             let after_ok = i + tbytes.len() == bytes.len()
                 || !(bytes[i + tbytes.len()].is_ascii_alphanumeric()
                     || bytes[i + tbytes.len()] == b'_');
@@ -561,7 +628,16 @@ mod tests {
         assert_eq!(refs.len(), 2);
 
         let rename = rename_symbol("file:///test.revo", src, 3, 1, "say_hi");
-        assert_eq!(rename["changes"]["file:///test.revo"].as_array().unwrap().len(), 2);
-        assert_eq!(rename["changes"]["file:///test.revo"][0]["newText"], "say_hi");
+        assert_eq!(
+            rename["changes"]["file:///test.revo"]
+                .as_array()
+                .unwrap()
+                .len(),
+            2
+        );
+        assert_eq!(
+            rename["changes"]["file:///test.revo"][0]["newText"],
+            "say_hi"
+        );
     }
 }

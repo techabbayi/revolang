@@ -1,6 +1,8 @@
 //! Security and adversarial hardening tests for REVOLANG.
 
-use revo_bytecode::{validate_module, BytecodeModule, Constant, FunctionChunk, Instruction, OpCode};
+use revo_bytecode::{
+    validate_module, BytecodeModule, Constant, FunctionChunk, Instruction, OpCode,
+};
 use revo_security::PermissionPolicy;
 use revo_source::Span;
 use std::path::Path;
@@ -63,9 +65,15 @@ fn sandbox_policy_blocks_traversal_and_unauthorized_env() {
     assert!(policy.check_env("SECRET_KEY").is_err());
 
     policy.allowed_read_paths.push("/workspace".into());
-    assert!(policy.check_path(Path::new("/workspace/main.revo"), false).is_ok());
-    assert!(policy.check_path(Path::new("/workspace/../etc/passwd"), false).is_err());
-    assert!(policy.check_path(Path::new("/other/file.revo"), false).is_err());
+    assert!(policy
+        .check_path(Path::new("/workspace/main.revo"), false)
+        .is_ok());
+    assert!(policy
+        .check_path(Path::new("/workspace/../etc/passwd"), false)
+        .is_err());
+    assert!(policy
+        .check_path(Path::new("/other/file.revo"), false)
+        .is_err());
 }
 
 #[test]

@@ -2,6 +2,11 @@
 
 **Code in English. Think in Logic.**
 
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-d4af37.svg)](LICENSE-MIT)
+[![Release](https://img.shields.io/badge/release-v0.1.0--beta-blue.svg)](https://github.com/techabbayi/revolang/releases)
+[![Built with Rust](https://img.shields.io/badge/built%20with-Rust-orange.svg)](https://www.rust-lang.org)
+[![GitHub](https://img.shields.io/badge/repo-techabbayi%2Frevolang-181717.svg)](https://github.com/techabbayi/revolang)
+
 REVOLANG (`.revo`) is an independent, English-first, general-purpose programming language engineered in Rust for both humans and AI agents.
 
 It combines Python-inspired readability, structured English keywords, Java-style explicit `{ }` block delimiters, and whitespace-independent parsing with a shared compiler frontend powering an interpreter, a bytecode virtual machine, and a native compiler backend.
@@ -111,3 +116,10 @@ revo doctor
 
 - [Stability & Backwards Compatibility Policy](docs/spec/STABILITY-POLICY.md)
 - [Security Architecture & Disclosure SLA](SECURITY.md)
+
+## Copyright & Attribution
+
+© 2026 **techabbayi** ([GitHub](https://github.com/techabbayi))  
+**Organization:** Sr Digital Telugu — Telugu Developer Community  
+**On behalf of:** [AI Lab School India](https://github.com/AI-LAB-SCHOOL-INDIA)  
+Licensed under **MIT OR Apache-2.0** (see [LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE), and [NOTICE](NOTICE)).

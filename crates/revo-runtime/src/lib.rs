@@ -115,7 +115,10 @@ impl ExecutionGuard {
         if self.call_depth >= self.limits.max_call_depth {
             return Err(RuntimeError::new(
                 "StackOverflowError",
-                format!("maximum call depth ({}) exceeded", self.limits.max_call_depth),
+                format!(
+                    "maximum call depth ({}) exceeded",
+                    self.limits.max_call_depth
+                ),
                 span,
             ));
         }
@@ -212,7 +215,8 @@ impl CycleCollector {
 
     /// Register a `List` container for cycle tracking.
     pub fn track_list(&mut self, list: &Rc<RefCell<Vec<Value>>>) {
-        self.tracked.push(TrackedContainer::List(Rc::downgrade(list)));
+        self.tracked
+            .push(TrackedContainer::List(Rc::downgrade(list)));
         self.update_peak();
     }
 
@@ -533,10 +537,7 @@ impl Value {
                         .all(|(k, v)| mb.get(k).is_some_and(|ov| v.equals(ov)))
             }
             (Value::Error(a), Value::Error(b)) => a == b,
-            (
-                Value::Object { fields: a, .. },
-                Value::Object { fields: b, .. },
-            ) => Rc::ptr_eq(a, b),
+            (Value::Object { fields: a, .. }, Value::Object { fields: b, .. }) => Rc::ptr_eq(a, b),
             (Value::Builtin(a), Value::Builtin(b)) => a == b,
             (Value::Function(a), Value::Function(b)) => Rc::ptr_eq(a, b),
             _ => false,
@@ -623,10 +624,10 @@ impl Environment {
 
     /// Define a binding in the current frame.
     pub fn define(&self, name: impl Into<String>, value: Value, mutable: bool) {
-        self.0.borrow_mut().bindings.insert(
-            name.into(),
-            Binding { value, mutable },
-        );
+        self.0
+            .borrow_mut()
+            .bindings
+            .insert(name.into(), Binding { value, mutable });
     }
 
     /// Look up a binding walking outward through parent frames.

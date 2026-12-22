@@ -36,13 +36,10 @@ fn three_way_parity_interpreter_vm_native_exe() {
     assert!(sem.is_ok(), "{:?}", sem.diagnostics);
 
     // 1. AST Interpreter
-    let interp_out = revo_interpreter::execute_captured(
-        &parsed.program,
-        InterpreterConfig::default(),
-        vec![],
-    )
-    .expect("interpreter failed")
-    .stdout;
+    let interp_out =
+        revo_interpreter::execute_captured(&parsed.program, InterpreterConfig::default(), vec![])
+            .expect("interpreter failed")
+            .stdout;
 
     // 2. Bytecode VM
     let bc = compile_program(&parsed.program);
@@ -84,7 +81,10 @@ fn three_way_parity_interpreter_vm_native_exe() {
         .collect();
 
     assert_eq!(interp_out, vm_out, "interpreter != VM");
-    assert_eq!(interp_out, native_out, "interpreter != native compiled executable");
+    assert_eq!(
+        interp_out, native_out,
+        "interpreter != native compiled executable"
+    );
     assert_eq!(
         native_out,
         vec!["REVO Native Compiler Test", "55", "25", "true"]
@@ -144,13 +144,10 @@ fn three_way_parity_text_concatenation() {
     let sem = revo_semantic::analyze(&parsed.program);
     assert!(sem.is_ok(), "{:?}", sem.diagnostics);
 
-    let interp_out = revo_interpreter::execute_captured(
-        &parsed.program,
-        InterpreterConfig::default(),
-        vec![],
-    )
-    .expect("interpreter failed")
-    .stdout;
+    let interp_out =
+        revo_interpreter::execute_captured(&parsed.program, InterpreterConfig::default(), vec![])
+            .expect("interpreter failed")
+            .stdout;
 
     let exe_name = if cfg!(windows) {
         "revo_native_text_test.exe"
@@ -194,13 +191,10 @@ fn three_way_parity_native_list_indexing() {
     let sem = revo_semantic::analyze(&parsed.program);
     assert!(sem.is_ok(), "{:?}", sem.diagnostics);
 
-    let interp_out = revo_interpreter::execute_captured(
-        &parsed.program,
-        InterpreterConfig::default(),
-        vec![],
-    )
-    .expect("interpreter failed")
-    .stdout;
+    let interp_out =
+        revo_interpreter::execute_captured(&parsed.program, InterpreterConfig::default(), vec![])
+            .expect("interpreter failed")
+            .stdout;
 
     let exe_name = if cfg!(windows) {
         "revo_native_list_test.exe"
@@ -244,13 +238,10 @@ fn three_way_parity_native_map_lookup() {
     let sem = revo_semantic::analyze(&parsed.program);
     assert!(sem.is_ok(), "{:?}", sem.diagnostics);
 
-    let interp_out = revo_interpreter::execute_captured(
-        &parsed.program,
-        InterpreterConfig::default(),
-        vec![],
-    )
-    .expect("interpreter failed")
-    .stdout;
+    let interp_out =
+        revo_interpreter::execute_captured(&parsed.program, InterpreterConfig::default(), vec![])
+            .expect("interpreter failed")
+            .stdout;
 
     let exe_name = if cfg!(windows) {
         "revo_native_map_test.exe"

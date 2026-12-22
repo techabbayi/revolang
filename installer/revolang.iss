@@ -6,8 +6,9 @@
 
 #define MyAppName "REVOLANG"
 #define MyAppVersion "0.1.0"
-#define MyAppPublisher "techabbayi"
-#define MyAppURL "https://github.com/techabbayi"
+#define MyAppPublisher "techabbayi | Sr Digital Telugu (AI Lab School India)"
+#define MyAppURL "https://github.com/techabbayi/revolang"
+#define MyAppCopyright "Copyright (C) 2026 techabbayi | Sr Digital Telugu — Telugu Developer Community, on behalf of AI Lab School India (https://github.com/AI-LAB-SCHOOL-INDIA)"
 #define MyAppExeName "revo.exe"
 #define MyAppIdleName "revo-idle.exe"
 
@@ -17,6 +18,7 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
+AppCopyright={#MyAppCopyright}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}

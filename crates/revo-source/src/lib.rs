@@ -146,7 +146,13 @@ mod tests {
     fn line_col_mapping_works() {
         let src = SourceFile::new(SourceId(0), "test.revo", "remember x as 1\nshow x\n");
         assert_eq!(src.line_col(0), LineCol { line: 1, column: 1 });
-        assert_eq!(src.line_col(9), LineCol { line: 1, column: 10 });
+        assert_eq!(
+            src.line_col(9),
+            LineCol {
+                line: 1,
+                column: 10
+            }
+        );
         assert_eq!(src.line_col(16), LineCol { line: 2, column: 1 });
         assert_eq!(src.line_col(21), LineCol { line: 2, column: 6 });
     }

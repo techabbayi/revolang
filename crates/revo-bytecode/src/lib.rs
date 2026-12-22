@@ -1,8 +1,6 @@
 //! Bytecode instruction set, AST-to-bytecode compiler, and validator for REVOLANG v0.1.
 
-use revo_ast::{
-    AssignTarget, BinOp, Block, Expr, ExprKind, MutationOp, Program, Stmt, UnaryOp,
-};
+use revo_ast::{AssignTarget, BinOp, Block, Expr, ExprKind, MutationOp, Program, Stmt, UnaryOp};
 use revo_source::Span;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -235,7 +233,11 @@ pub fn compile_program(program: &Program) -> BytecodeModule {
         };
         match actual {
             Stmt::FuncDecl {
-                name, params, body, span, ..
+                name,
+                params,
+                body,
+                span,
+                ..
             } => {
                 let pnames: Vec<String> = params.iter().map(|p| p.name.name.clone()).collect();
                 let fidx = compiler.new_function(name.name.clone(), pnames);
@@ -260,13 +262,15 @@ pub fn compile_program(program: &Program) -> BytecodeModule {
             } => {
                 let mut field_entries = Vec::with_capacity(fields.len());
                 for f in fields {
-                    let fidx = compiler.new_function(format!("{}::init_{}", name.name, f.name.name), Vec::new());
+                    let fidx = compiler
+                        .new_function(format!("{}::init_{}", name.name, f.name.name), Vec::new());
                     compiler.compile_expr(fidx, &f.default);
                     compiler.emit(fidx, OpCode::Return, f.span);
                     field_entries.push((f.name.name.clone(), fidx));
                 }
                 let ctor_idx = constructor.as_ref().map(|c| {
-                    let pnames: Vec<String> = c.params.iter().map(|p| p.name.name.clone()).collect();
+                    let pnames: Vec<String> =
+                        c.params.iter().map(|p| p.name.name.clone()).collect();
                     let fidx = compiler.new_function(format!("{}.constructor", name.name), pnames);
                     let mut c_loops = Vec::new();
                     for s in &c.body.statements {
@@ -279,8 +283,10 @@ pub fn compile_program(program: &Program) -> BytecodeModule {
                 });
                 let mut method_entries = Vec::with_capacity(methods.len());
                 for m in methods {
-                    let pnames: Vec<String> = m.params.iter().map(|p| p.name.name.clone()).collect();
-                    let fidx = compiler.new_function(format!("{}.{}", name.name, m.name.name), pnames);
+                    let pnames: Vec<String> =
+                        m.params.iter().map(|p| p.name.name.clone()).collect();
+                    let fidx =
+                        compiler.new_function(format!("{}.{}", name.name, m.name.name), pnames);
                     let mut m_loops = Vec::new();
                     for s in &m.body.statements {
                         compiler.compile_stmt(fidx, s, &mut m_loops);

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: REVOLANG Discussions & Q&A
+    url: https://github.com/techabbayi/revolang/discussions
+    about: Ask questions, share .revo projects, and discuss language ideas.
+  - name: Security Vulnerability Disclosure
+    url: https://github.com/techabbayi/revolang/security/advisories/new
+    about: Report security vulnerabilities privately (do not open public issues).
+  - name: Official Learning Guide
+    url: https://github.com/techabbayi/revolang/blob/main/docs/REVOLANG-OVERVIEW-AND-LEARNING-GUIDE.md
+    about: Read the complete REVOLANG overview and learning guide.

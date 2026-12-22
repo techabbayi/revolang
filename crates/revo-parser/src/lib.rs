@@ -218,7 +218,9 @@ impl Parser {
                 statements.push(stmt);
             } else {
                 self.synchronize();
-                if self.pos == before && !matches!(self.peek_kind(), TokenKind::RBrace | TokenKind::Eof) {
+                if self.pos == before
+                    && !matches!(self.peek_kind(), TokenKind::RBrace | TokenKind::Eof)
+                {
                     self.advance();
                 }
             }
@@ -276,14 +278,21 @@ impl Parser {
             ty = Some(self.parse_type_expr()?);
         }
 
-        self.expect(&TokenKind::As, "E1004", "expected `as` in variable declaration")?;
+        self.expect(
+            &TokenKind::As,
+            "E1004",
+            "expected `as` in variable declaration",
+        )?;
 
         // Support both `remember x as expr` and `remember x as Type = expr`.
-        let value = if matches!(self.peek_kind(), TokenKind::Ident(_))
-            && self.is_typed_as_equals()
+        let value = if matches!(self.peek_kind(), TokenKind::Ident(_)) && self.is_typed_as_equals()
         {
             ty = Some(self.parse_type_expr()?);
-            self.expect(&TokenKind::Assign, "E1005", "expected `=` after type annotation")?;
+            self.expect(
+                &TokenKind::Assign,
+                "E1005",
+                "expected `=` after type annotation",
+            )?;
             self.parse_expr()?
         } else {
             self.parse_expr()?
@@ -300,7 +309,10 @@ impl Parser {
 
     fn is_typed_as_equals(&self) -> bool {
         let mut idx = self.pos;
-        if !matches!(self.tokens.get(idx).map(|t| &t.kind), Some(TokenKind::Ident(_))) {
+        if !matches!(
+            self.tokens.get(idx).map(|t| &t.kind),
+            Some(TokenKind::Ident(_))
+        ) {
             return false;
         }
         idx += 1;
@@ -317,10 +329,16 @@ impl Parser {
                 idx += 1;
             }
         }
-        if matches!(self.tokens.get(idx).map(|t| &t.kind), Some(TokenKind::Question)) {
+        if matches!(
+            self.tokens.get(idx).map(|t| &t.kind),
+            Some(TokenKind::Question)
+        ) {
             idx += 1;
         }
-        matches!(self.tokens.get(idx).map(|t| &t.kind), Some(TokenKind::Assign))
+        matches!(
+            self.tokens.get(idx).map(|t| &t.kind),
+            Some(TokenKind::Assign)
+        )
     }
 
     fn parse_const_decl(&mut self) -> Option<Stmt> {
@@ -331,10 +349,19 @@ impl Parser {
             self.advance();
             ty = Some(self.parse_type_expr()?);
         }
-        self.expect(&TokenKind::As, "E1007", "expected `as` in constant declaration")?;
-        let value = if matches!(self.peek_kind(), TokenKind::Ident(_)) && self.is_typed_as_equals() {
+        self.expect(
+            &TokenKind::As,
+            "E1007",
+            "expected `as` in constant declaration",
+        )?;
+        let value = if matches!(self.peek_kind(), TokenKind::Ident(_)) && self.is_typed_as_equals()
+        {
             ty = Some(self.parse_type_expr()?);
-            self.expect(&TokenKind::Assign, "E1008", "expected `=` after type annotation")?;
+            self.expect(
+                &TokenKind::Assign,
+                "E1008",
+                "expected `=` after type annotation",
+            )?;
             self.parse_expr()?
         } else {
             self.parse_expr()?
@@ -449,7 +476,8 @@ impl Parser {
             } else if matches!(self.peek_kind(), TokenKind::LBracket) {
                 self.advance();
                 let index = self.parse_expr()?;
-                let close = self.expect(&TokenKind::RBracket, "E1013", "expected `]` after index")?;
+                let close =
+                    self.expect(&TokenKind::RBracket, "E1013", "expected `]` after index")?;
                 let span = current_expr.span.merge(close.span);
                 target = AssignTarget::Index {
                     target: Box::new(current_expr.clone()),
@@ -480,7 +508,11 @@ impl Parser {
     fn parse_ask_stmt(&mut self) -> Option<Stmt> {
         let start = self.advance().span; // ask
         let target = self.expect_ident("E1014", "expected variable name after `ask`")?;
-        self.expect(&TokenKind::With, "E1015", "expected `with` after variable name in `ask`")?;
+        self.expect(
+            &TokenKind::With,
+            "E1015",
+            "expected `with` after variable name in `ask`",
+        )?;
         let prompt = self.parse_expr()?;
         let span = start.merge(prompt.span);
         Some(Stmt::Ask {
@@ -533,7 +565,11 @@ impl Parser {
     fn parse_match_stmt(&mut self) -> Option<Stmt> {
         let start = self.advance().span; // match
         let value = self.parse_expr()?;
-        self.expect(&TokenKind::LBrace, "E1060", "expected `{` to open match body")?;
+        self.expect(
+            &TokenKind::LBrace,
+            "E1060",
+            "expected `{` to open match body",
+        )?;
 
         let mut arms = Vec::new();
         let mut else_body = None;
@@ -574,7 +610,11 @@ impl Parser {
             }
             self.consume_optional_semicolon();
         }
-        let close = self.expect(&TokenKind::RBrace, "E1062", "expected `}` to close match body")?;
+        let close = self.expect(
+            &TokenKind::RBrace,
+            "E1062",
+            "expected `}` to close match body",
+        )?;
         Some(Stmt::Match {
             value,
             arms,
@@ -587,9 +627,17 @@ impl Parser {
         let start = self.advance().span; // repeat
         if matches!(self.peek_kind(), TokenKind::For) {
             self.advance(); // for
-            self.expect(&TokenKind::Each, "E1016", "expected `each` after `repeat for`")?;
+            self.expect(
+                &TokenKind::Each,
+                "E1016",
+                "expected `each` after `repeat for`",
+            )?;
             let item = self.expect_ident("E1017", "expected loop variable name after `each`")?;
-            self.expect(&TokenKind::In, "E1018", "expected `in` after loop variable name")?;
+            self.expect(
+                &TokenKind::In,
+                "E1018",
+                "expected `in` after loop variable name",
+            )?;
             let iterable = self.parse_expr()?;
             let body = self.parse_block()?;
             let span = start.merge(body.span);
@@ -646,7 +694,11 @@ impl Parser {
             })
         } else {
             let count = self.parse_expr()?;
-            self.expect(&TokenKind::Times, "E1021", "expected `times` after repeat count")?;
+            self.expect(
+                &TokenKind::Times,
+                "E1021",
+                "expected `times` after repeat count",
+            )?;
             let body = self.parse_block()?;
             let span = start.merge(body.span);
             Some(Stmt::RepeatTimes { count, body, span })
@@ -667,7 +719,7 @@ impl Parser {
 
     fn parse_func_decl(&mut self) -> Option<Stmt> {
         let start = self.advance().span; // create
-        // Treat `a` contextually so users can still name variables/params `a`.
+                                         // Treat `a` contextually so users can still name variables/params `a`.
         match self.peek_kind() {
             TokenKind::Ident(word) if word == "a" => {
                 self.advance();
@@ -684,8 +736,16 @@ impl Parser {
                 return None;
             }
         }
-        self.expect(&TokenKind::Function, "E1023", "expected `function` after `create a`")?;
-        self.expect(&TokenKind::Called, "E1024", "expected `called` after `function`")?;
+        self.expect(
+            &TokenKind::Function,
+            "E1023",
+            "expected `function` after `create a`",
+        )?;
+        self.expect(
+            &TokenKind::Called,
+            "E1024",
+            "expected `called` after `function`",
+        )?;
         let name = self.expect_ident("E1025", "expected function name after `called`")?;
 
         let mut params = Vec::new();
@@ -744,7 +804,8 @@ impl Parser {
 
         let catch_clause = if matches!(self.peek_kind(), TokenKind::Catch) {
             let cstart = self.advance().span;
-            let error_name = self.expect_ident("E1027", "expected error variable name after `catch`")?;
+            let error_name =
+                self.expect_ident("E1027", "expected error variable name after `catch`")?;
             let error_type = if matches!(self.peek_kind(), TokenKind::Colon) {
                 self.advance();
                 Some(self.parse_type_expr()?)
@@ -834,7 +895,10 @@ impl Parser {
             _ => {
                 self.emit_error(
                     "E1051",
-                    format!("expected module path after `import` (found {})", self.peek_kind()),
+                    format!(
+                        "expected module path after `import` (found {})",
+                        self.peek_kind()
+                    ),
                     self.peek().span,
                 );
                 return None;
@@ -896,7 +960,11 @@ impl Parser {
         } else {
             None
         };
-        self.expect(&TokenKind::LBrace, "E1056", "expected `{` to open class body")?;
+        self.expect(
+            &TokenKind::LBrace,
+            "E1056",
+            "expected `{` to open class body",
+        )?;
 
         let mut fields = Vec::new();
         let mut constructor = None;
@@ -972,7 +1040,11 @@ impl Parser {
             }
             self.consume_optional_semicolon();
         }
-        let close = self.expect(&TokenKind::RBrace, "E1058", "expected `}` to close class body")?;
+        let close = self.expect(
+            &TokenKind::RBrace,
+            "E1058",
+            "expected `}` to close class body",
+        )?;
         Some(Stmt::ClassDecl {
             name,
             parent,
@@ -1037,11 +1109,7 @@ impl Parser {
                     span: expr.span,
                 },
                 _ => {
-                    self.emit_error(
-                        "E1029",
-                        "invalid assignment target".to_string(),
-                        expr.span,
-                    );
+                    self.emit_error("E1029", "invalid assignment target".to_string(), expr.span);
                     return None;
                 }
             };
@@ -1073,7 +1141,11 @@ impl Parser {
                     break;
                 }
             }
-            let gt = self.expect(&TokenKind::Gt, "E1031", "expected `>` after generic type arguments")?;
+            let gt = self.expect(
+                &TokenKind::Gt,
+                "E1031",
+                "expected `>` after generic type arguments",
+            )?;
             end = gt.span;
         }
         let nullable = if matches!(self.peek_kind(), TokenKind::Question) {
@@ -1211,7 +1283,8 @@ impl Parser {
             match self.peek_kind() {
                 TokenKind::Dot => {
                     self.advance();
-                    let field = self.expect_ident("E1032", "expected field or method name after `.`")?;
+                    let field =
+                        self.expect_ident("E1032", "expected field or method name after `.`")?;
                     let span = expr.span.merge(field.span);
                     expr = Expr::new(
                         ExprKind::Member {
@@ -1224,7 +1297,8 @@ impl Parser {
                 TokenKind::LBracket => {
                     self.advance();
                     let index = self.parse_expr()?;
-                    let close = self.expect(&TokenKind::RBracket, "E1033", "expected `]` after index")?;
+                    let close =
+                        self.expect(&TokenKind::RBracket, "E1033", "expected `]` after index")?;
                     let span = expr.span.merge(close.span);
                     expr = Expr::new(
                         ExprKind::Index {
@@ -1250,7 +1324,11 @@ impl Parser {
                             }
                         }
                     }
-                    let close = self.expect(&TokenKind::RParen, "E1034", "expected `)` after call arguments")?;
+                    let close = self.expect(
+                        &TokenKind::RParen,
+                        "E1034",
+                        "expected `)` after call arguments",
+                    )?;
                     let span = expr.span.merge(close.span);
                     expr = Expr::new(
                         ExprKind::Call {
@@ -1303,7 +1381,9 @@ impl Parser {
         } else {
             self.parse_expr()?
         };
-        let span = name.as_ref().map_or(value.span, |n| n.span.merge(value.span));
+        let span = name
+            .as_ref()
+            .map_or(value.span, |n| n.span.merge(value.span));
         Some(CallArg { name, value, span })
     }
 
@@ -1362,7 +1442,11 @@ impl Parser {
                             }
                         }
                     }
-                    let close = self.expect(&TokenKind::RParen, "E1060", "expected `)` after constructor args")?;
+                    let close = self.expect(
+                        &TokenKind::RParen,
+                        "E1060",
+                        "expected `)` after constructor args",
+                    )?;
                     end = close.span;
                 } else if matches!(self.peek_kind(), TokenKind::Using) {
                     self.advance();
@@ -1390,8 +1474,12 @@ impl Parser {
             TokenKind::LParen => {
                 self.advance();
                 let inner = self.parse_expr()?;
-                let close = self.expect(&TokenKind::RParen, "E1036", "expected `)` after expression")?;
-                Some(Expr::new(ExprKind::Group(Box::new(inner)), tok.span.merge(close.span)))
+                let close =
+                    self.expect(&TokenKind::RParen, "E1036", "expected `)` after expression")?;
+                Some(Expr::new(
+                    ExprKind::Group(Box::new(inner)),
+                    tok.span.merge(close.span),
+                ))
             }
             TokenKind::LBracket => {
                 self.advance();
@@ -1409,7 +1497,11 @@ impl Parser {
                         }
                     }
                 }
-                let close = self.expect(&TokenKind::RBracket, "E1037", "expected `]` after list literal")?;
+                let close = self.expect(
+                    &TokenKind::RBracket,
+                    "E1037",
+                    "expected `]` after list literal",
+                )?;
                 Some(Expr::new(ExprKind::List(items), tok.span.merge(close.span)))
             }
             TokenKind::LBrace => {
@@ -1431,8 +1523,15 @@ impl Parser {
                         }
                     }
                 }
-                let close = self.expect(&TokenKind::RBrace, "E1039", "expected `}` after map literal")?;
-                Some(Expr::new(ExprKind::Map(entries), tok.span.merge(close.span)))
+                let close = self.expect(
+                    &TokenKind::RBrace,
+                    "E1039",
+                    "expected `}` after map literal",
+                )?;
+                Some(Expr::new(
+                    ExprKind::Map(entries),
+                    tok.span.merge(close.span),
+                ))
             }
             _ => {
                 self.emit_error(
@@ -1485,8 +1584,15 @@ mod tests {
         assert!(out.diagnostics.is_empty(), "{:?}", out.diagnostics);
         match &out.program.statements[0] {
             Stmt::VarDecl { value, .. } => match &value.kind {
-                ExprKind::Binary { op: BinOp::Add, right, .. } => {
-                    assert!(matches!(right.kind, ExprKind::Binary { op: BinOp::Mul, .. }));
+                ExprKind::Binary {
+                    op: BinOp::Add,
+                    right,
+                    ..
+                } => {
+                    assert!(matches!(
+                        right.kind,
+                        ExprKind::Binary { op: BinOp::Mul, .. }
+                    ));
                 }
                 other => panic!("unexpected expr: {other:?}"),
             },

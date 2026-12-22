@@ -173,7 +173,11 @@ pub fn mcp_tools() -> Value {
 }
 
 /// Execute a controlled MCP tool call, strictly enforcing compiler validation and `PermissionPolicy`.
-pub fn handle_mcp_call(tool_name: &str, args: &Value, policy: &PermissionPolicy) -> Result<Value, String> {
+pub fn handle_mcp_call(
+    tool_name: &str,
+    args: &Value,
+    policy: &PermissionPolicy,
+) -> Result<Value, String> {
     let code = args
         .get("code")
         .and_then(Value::as_str)
