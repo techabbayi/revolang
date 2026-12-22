@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "License & Attribution",
   description: "REVOLANG open-source dual license (MIT OR Apache-2.0) and official copyright notice.",
+  alternates: {
+    canonical: "/license",
+  },
 };
 
 export default function LicensePage() {

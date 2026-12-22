@@ -108,6 +108,7 @@ fn link_object(obj_path: &Path, exe_path: &Path) -> Result<(), CompileError> {
             "#include <stdint.h>\n",
             "#include <stdlib.h>\n",
             "#include <string.h>\n",
+            "void revo_print_i64(int64_t v) { printf(\"%lld\\n\", (long long)v); }\n",
             "void revo_print_f64(uint64_t bits) { double v; memcpy(&v, &bits, sizeof(v)); printf(\"%.15g\\n\", v); }\n",
             "const char* revo_text_concat(const char* a, const char* b) {\n",
             "  size_t la = strlen(a), lb = strlen(b);\n",
@@ -257,16 +258,12 @@ impl CodegenBackend for CraneliftBackend {
         .map_err(|e| CompileError::Codegen(e.to_string()))?;
         let mut obj_module = ObjectModule::new(obj_builder);
 
-        // Declare libc `printf(const char*, long long)` and `puts(const char*)`.
+        // Declare non-variadic C runtime helpers (required for Apple Silicon ARM64 ABI parity).
         let ptr_ty = obj_module.target_config().pointer_type();
         let mut printf_sig = obj_module.make_signature();
-        printf_sig.params.push(AbiParam::new(ptr_ty));
         printf_sig.params.push(AbiParam::new(I64));
-        printf_sig
-            .returns
-            .push(AbiParam::new(cranelift_codegen::ir::types::I32));
         let printf_id = obj_module
-            .declare_function("printf", Linkage::Import, &printf_sig)
+            .declare_function("revo_print_i64", Linkage::Import, &printf_sig)
             .map_err(|e| CompileError::Codegen(e.to_string()))?;
 
         let mut print_f64_sig = obj_module.make_signature();
@@ -360,8 +357,7 @@ impl CodegenBackend for CraneliftBackend {
             .declare_function("puts", Linkage::Import, &puts_sig)
             .map_err(|e| CompileError::Codegen(e.to_string()))?;
 
-        // Emit internal format strings for printing integers and booleans.
-        let fmt_int_id = define_cstr(&mut obj_module, "__revo_fmt_int", "%lld\n")?;
+        // Emit internal format strings for printing booleans.
         let str_true_id = define_cstr(&mut obj_module, "__revo_true", "true")?;
         let str_false_id = define_cstr(&mut obj_module, "__revo_false", "false")?;
 
@@ -456,7 +452,6 @@ impl CodegenBackend for CraneliftBackend {
                     clear_err_id,
                     err_msg_id,
                     puts_id,
-                    fmt_int_id,
                     str_true_id,
                     str_false_id,
                     ptr_ty,
@@ -538,7 +533,6 @@ struct FuncCodegen<'a, 'b> {
     clear_err_id: FuncId,
     err_msg_id: FuncId,
     puts_id: FuncId,
-    fmt_int_id: cranelift_module::DataId,
     str_true_id: cranelift_module::DataId,
     str_false_id: cranelift_module::DataId,
     ptr_ty: cranelift_codegen::ir::Type,
@@ -610,14 +604,10 @@ impl FuncCodegen<'_, '_> {
                     _ => {}
                 }
                 let v = self.emit_expr(value)?;
-                let gv = self
-                    .obj_module
-                    .declare_data_in_func(self.fmt_int_id, self.builder.func);
-                let fmt_ptr = self.builder.ins().global_value(self.ptr_ty, gv);
                 let printf_ref = self
                     .obj_module
                     .declare_func_in_func(self.printf_id, self.builder.func);
-                self.builder.ins().call(printf_ref, &[fmt_ptr, v]);
+                self.builder.ins().call(printf_ref, &[v]);
             }
             IrStmt::If {
                 cond,

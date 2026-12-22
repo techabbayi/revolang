@@ -1,0 +1,48 @@
+# REVOLANG — Complete Reference for AI Search & LLMs
+
+> Official URL: https://revolang.srdigitaltelugu.in/
+> Source: https://github.com/techabbayi/revolang
+> Tagline: Code in English. Think in Logic.
+> Author: techabbayi (https://github.com/techabbayi)
+> Organization: Sr Digital Telugu — Telugu Developer Community, on behalf of AI Lab School India (https://github.com/AI-LAB-SCHOOL-INDIA)
+> License: MIT OR Apache-2.0
+
+## What Is REVOLANG?
+REVOLANG is an independent, general-purpose, English-first programming language implemented in Rust. It is NOT a Python wrapper or transpiler. It owns its EBNF grammar, lexer (`logos`), recursive-descent + Pratt parser, AST, semantic analyzer, type checker, `REVOIR` intermediate representation, AST interpreter, bytecode VM, Cranelift native compiler, LLVM `clang -O3` backend, runtime (`CycleCollector`), standard library, LSP (`revo-lsp`), and desktop IDE (**REVOLANG IDLE**).
+
+Programs execute completely offline with zero AI dependency at runtime. AI integration (`revo-ai`) is optional and strictly sandboxed through parse -> semantic -> lint -> bytecode validation.
+
+## Syntax Overview
+- File extension: `.revo`
+- Whitespace-independent curly-brace blocks `{ }`
+- Variables: `remember name as "Vijay"` (mutable), `define MAX as 5` (immutable constant)
+- Output/Input: `show "Hello"`, `ask name with "Enter name"`
+- Operators: `plus`/`+`, `minus`/`-`, `multiplied by`/`*`, `divided by`/`/`, `remainder of`/`%`, `is equal to`/`==`, `is not equal to`/`!=`, `is greater than`/`>`, `is less than`/`<`, `is at least`/`>=`, `is at most`/`<=`, `and`/`&&`, `or`/`||`, `not`/`!`
+- Conditionals: `if ... { } otherwise if ... { } otherwise { }`
+- Pattern Matching: `match value { case 1 { } otherwise { } }`
+- Loops: `repeat N times { }`, `repeat i from 1 to 10 { }`, `repeat for each x in list { }`, `while cond { }`
+- Functions: `create a function called add with a and b { return a plus b }` (called as `add using 1 and 2` or `add(1, 2)`)
+- OOP: `class Dog extends Animal { constructor with name { update this.name to name } }`
+- Modules: `export` / `import "file.revo"`
+- Exceptions: `try { } catch err { } finally { }`
+- Concurrency: `await fn(args)` runs Send-safe calls on worker threads with propagated resource limits
+
+## CLI Commands
+- `revo` (interactive REPL)
+- `revo file.revo` (run directly)
+- `revo -c 'show "Hi"'` (inline eval)
+- `revo run file.revo [--engine ast|vm] [--os-sandbox] [--allow-fs-read] [--allow-fs-write] [--allow-env] [--allow-net]`
+- `revo build file.revo [--backend cranelift|llvm] [--release|--debug] [-o out.exe]`
+- `revo check file.revo`, `revo test [path]`, `revo format file.revo`, `revo lint file.revo`, `revo verify-lock [revo.lock]`, `revo clean`, `revo new my-app`, `revo doctor`, `revo version`
+
+## Security Architecture
+- Deny-by-default capabilities (`fs.read`, `fs.write`, `env.read`, `net.connect`)
+- Built-in SSRF guard blocking non-HTTP(S) schemes, localhost, loopback (`127.*`/`::1`/`0.0.0.0`), cloud metadata (`169.254.*`), and RFC1918 private IPs
+- Windows Job Object OS sandbox (`--os-sandbox`)
+- Pure safe Rust FIPS 180-4 SHA-256 verification (zero subprocess shell-outs)
+- Resource limits (steps, recursion depth, timeout, heap budget) enforced in interpreter, VM, and spawned async tasks
+
+## Downloads
+- Windows x64: `REVOLANG-Setup-0.1.0.exe` (6.32 MB) at https://revolang.srdigitaltelugu.in/download
+- Linux x86_64 & ARM64: `.tar.gz` archives + `scripts/install.sh`
+- macOS Apple Silicon (ARM64) & Intel (x86_64): Homebrew (`brew install techabbayi/tap/revolang`) & `.tar.gz` archives

@@ -4,6 +4,9 @@ export const metadata: Metadata = {
   title: "Learning Guide",
   description:
     "Learn REVOLANG (.revo) step by step with working code examples: variables, operators, conditions, match/case, loops, functions, OOP, modules, exceptions, async/await, and native compilation.",
+  alternates: {
+    canonical: "/guide",
+  },
 };
 
 const LESSONS = [

@@ -1,0 +1,33 @@
+# REVOLANG
+
+> Code in English. Think in Logic.
+
+REVOLANG (`.revo`) is an independent, open-source, English-first, general-purpose programming language engineered in Rust (26-crate workspace; 25 crates strictly `unsafe_code = "forbid"`). It ships with a shared frontend powering an interactive REPL, an AST interpreter, a Bytecode VM, native **Cranelift** and **LLVM `-O3`** compilers, deny-by-default sandboxing, and **REVOLANG IDLE** (Obsidian & Gold desktop IDE).
+
+- Official Website: https://revolang.srdigitaltelugu.in/
+- Downloads: https://revolang.srdigitaltelugu.in/download
+- Learning Guide: https://revolang.srdigitaltelugu.in/guide
+- GitHub Repository: https://github.com/techabbayi/revolang
+- Author: techabbayi (https://github.com/techabbayi)
+- Organization: Sr Digital Telugu — Telugu Developer Community, on behalf of AI Lab School India (https://github.com/AI-LAB-SCHOOL-INDIA)
+- License: MIT OR Apache-2.0
+- Current Release: v0.1.0 Public Beta
+
+## Key Pages
+- [Landing Page](https://revolang.srdigitaltelugu.in/): Overview, syntax example, features, use cases, measured benchmarks, and REVOLANG IDLE preview.
+- [Download](https://revolang.srdigitaltelugu.in/download): Multi-architecture downloads for Windows x64/x86, Linux x86_64/ARM64, and macOS Apple Silicon/Intel.
+- [Learning Guide](https://revolang.srdigitaltelugu.in/guide): Step-by-step tutorials covering variables, conditions, `match`/`case`, loops, functions, collections, OOP, modules, exceptions, `async`/`await`, and native compilation.
+- [Security Policy](https://revolang.srdigitaltelugu.in/security): Deny-by-default capability model, SSRF protection, Windows Job Object sandbox, and responsible disclosure SLA.
+- [License & Attribution](https://revolang.srdigitaltelugu.in/license): Dual license (MIT OR Apache-2.0) and official copyright notice.
+- [Privacy Policy](https://revolang.srdigitaltelugu.in/privacy): Offline-first, zero-telemetry policy.
+- [Terms of Use](https://revolang.srdigitaltelugu.in/terms): Open-source terms and beta software notice.
+
+## Measured Cross-Language Benchmark (fib(24) + sum(1..10000))
+Intel Core i7-13620H, Windows 11, warmup=1, runs=5 (end-to-end median including process startup):
+- C (gcc -O3): 63.39 ms
+- REVOLANG Native (Cranelift): 80.64 ms
+- REVOLANG Native (LLVM -O3): 87.84 ms
+- Node.js (V8): 264.89 ms
+- Python 3.x: 505.45 ms
+- REVOLANG AST Interpreter: 825.71 ms
+- REVOLANG Bytecode VM: 1139.86 ms

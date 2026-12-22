@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Security Policy",
   description: "REVOLANG security architecture, sandboxing, and responsible vulnerability disclosure SLA.",
+  alternates: {
+    canonical: "/security",
+  },
 };
 
 export default function SecurityPage() {
