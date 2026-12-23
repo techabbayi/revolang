@@ -54,7 +54,7 @@ jobs:
             ext: ""
             archive: "tar.gz"
             build_installer: false
-          - os: macos-13
+          - os: macos-latest
             target: x86_64-apple-darwin
             label: macOS Intel x64
             ext: ""
