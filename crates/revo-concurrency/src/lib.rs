@@ -172,20 +172,22 @@ mod tests {
 
     #[test]
     fn two_tasks_run_concurrently_and_channel_times_out() {
-        use std::time::Instant;
-        let start = Instant::now();
-        let t1 = spawn_task(|| {
-            thread::sleep(Duration::from_millis(60));
+        use std::sync::Barrier;
+        // A Barrier of 2 proves both tasks execute concurrently without relying on
+        // flaky wall-clock sleep timings on heavily loaded CI runners.
+        let barrier = Arc::new(Barrier::new(2));
+        let b1 = Arc::clone(&barrier);
+        let b2 = Arc::clone(&barrier);
+        let t1 = spawn_task(move || {
+            b1.wait();
             1_i64
         });
-        let t2 = spawn_task(|| {
-            thread::sleep(Duration::from_millis(60));
+        let t2 = spawn_task(move || {
+            b2.wait();
             2_i64
         });
         let sum = t1.await_result().unwrap() + t2.await_result().unwrap();
         assert_eq!(sum, 3);
-        // Sequential would take >= 120 ms; allow generous headroom for CI scheduling.
-        assert!(start.elapsed() < Duration::from_millis(115));
 
         let ch: Channel<i64> = Channel::unbounded();
         let err = ch.recv_timeout(Duration::from_millis(15)).unwrap_err();
