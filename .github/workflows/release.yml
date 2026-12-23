@@ -121,7 +121,7 @@ jobs:
           }
           $lines | Out-File -Encoding ascii "release-out\SHA256SUMS-${{ matrix.target }}.txt"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-${{ matrix.target }}
           path: release-out/*
